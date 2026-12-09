@@ -368,7 +368,9 @@ the lyrics switch together (`NoteLaneGeometry.ActiveLine`, tested).
 singers. A voice's line shows from 3 s before its first note (at its break, if later) until 3 s after its last
 (at least until the mic caught up, at most until its break); in between that voice's lane is empty and its lyrics line
 gone. Lines that follow closely switch at the break as in a solo. The lyrics strip: both voices on → two lines (voice
-1 above voice 2), one on → its line large with the preview, none → empty. Solo songs have no rest (UltraStar Deluxe). The scorer is not affected — it judges every
+1 above voice 2), one on → its line large with the preview, none → empty. The preview of a voice's next line only
+shows when the voice does not rest before it (gap ≤ 6 s, `NoteLaneGeometry.ShowsPreview`): Bradley's last line before
+Lady Gaga's solo previewed his line 30 s later. Solo songs have no rest (UltraStar Deluxe). The scorer is not affected — it judges every
 beat, shown or not. Each page turn logs "Page turn P1: … ms of the last note not shown" (Debug) for measuring.
 
 ### Note lane geometry (per phrase, recomputed only on phrase change)

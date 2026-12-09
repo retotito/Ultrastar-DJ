@@ -101,6 +101,14 @@ public static class NoteLaneGeometry
         return beat < line.EndBeat + stayBeats ? line : null;
     }
 
+    /// <summary>
+    /// Whether the lyrics preview <paramref name="next"/> under <paramref name="line"/>. Solo (<paramref name="restBeats"/>
+    /// null) always, as in UltraStar Deluxe; in a duet only when the voice does not rest in between (the gap at most
+    /// twice the rest) — a preview 30 s ahead, while the other voice sings alone, suggested the voice goes on.
+    /// </summary>
+    public static bool ShowsPreview(LyricLine line, LyricLine next, double? restBeats)
+        => restBeats is not { } rest || next.FirstNoteBeat - line.EndBeat <= 2 * rest;
+
     /// <summary>When <paramref name="next"/> takes over from <paramref name="previous"/> (see <see cref="ActiveLine"/>).</summary>
     public static double SwitchBeat(LyricLine previous, LyricLine next, double extendBeats = 0)
         => Math.Min(next.FirstNoteBeat, Math.Max(next.StartBeat, previous.EndBeat + extendBeats));

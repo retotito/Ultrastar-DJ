@@ -283,6 +283,20 @@ public class NoteLaneGeometryTests
         Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 6, restBeats: Rest));
     }
 
+    // The preview of a voice's next line (under its current one): in a duet only when the voice does not rest in
+    // between (gap up to twice the rest); solo always, as in UltraStar Deluxe.
+    [Fact]
+    public void Preview_Duet_NextLineAfterARest_NotShown()
+        => Assert.False(NoteLaneGeometry.ShowsPreview(new LyricLine(0, [N(0)]), new LyricLine(5, [N(4 + 24 + 1)]), Rest));
+
+    [Fact]
+    public void Preview_Duet_NextLineWithoutARest_Shown()
+        => Assert.True(NoteLaneGeometry.ShowsPreview(new LyricLine(0, [N(0)]), new LyricLine(5, [N(4 + 24)]), Rest));
+
+    [Fact]
+    public void Preview_Solo_AlwaysShown()
+        => Assert.True(NoteLaneGeometry.ShowsPreview(new LyricLine(0, [N(0)]), new LyricLine(5, [N(1000)]), restBeats: null));
+
     [Fact]
     public void ActiveLine_EmptyTrack_IsNull() => Assert.Null(NoteLaneGeometry.ActiveLine(Track(), 10));
 

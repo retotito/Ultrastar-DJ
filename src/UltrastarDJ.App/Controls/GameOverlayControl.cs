@@ -845,7 +845,7 @@ public sealed class GameOverlayControl : Control
 
         LyricsCache c = cache is { } cached && ReferenceEquals(cached.Line, line) && cached.Size == mainSize && ReferenceEquals(cached.Sweep, sweep)
             ? cached
-            : (cache = BuildLyrics(track, line, mainSize, nextSize, sweep, duet: rest is not null));
+            : (cache = BuildLyrics(track, line, mainSize, nextSize, sweep, rest));
 
         // Anchored to the bottom: the next phrase ends just above the progress bar, the current line above it.
         double y = top ?? area.Bottom - AboveBar - nextSize * 1.3 - mainSize * 1.35;
@@ -899,8 +899,9 @@ public sealed class GameOverlayControl : Control
         return null;
     }
 
-    private static LyricsCache BuildLyrics(NoteTrack track, LyricLine line, double mainSize, double nextSize, IBrush sweep, bool duet)
+    private static LyricsCache BuildLyrics(NoteTrack track, LyricLine line, double mainSize, double nextSize, IBrush sweep, double? rest)
     {
+        bool duet = rest is not null;
         // White and swept copy of every syllable, built once per line (never re-coloured while drawing). In a duet the
         // white — and the grey preview of the next line — takes a tint of the singer's colour, so each line shows whose
         // it is; solo stays white / grey (several players often sing the same line).
@@ -920,7 +921,8 @@ public sealed class GameOverlayControl : Control
         {
             if (ReferenceEquals(track.Lines[i], line))
             {
-                nextLine = track.Lines[i + 1];
+                // In a duet only when the voice does not rest before it.
+                nextLine = NoteLaneGeometry.ShowsPreview(line, track.Lines[i + 1], rest) ? track.Lines[i + 1] : null;
                 break;
             }
         }

@@ -972,6 +972,7 @@ could not see how the notes went; moving a break had no effect. UltraStar Deluxe
 - [x] Lead-in bar: our centred bar shrinking over the last 3 s, now only after a pause of > 8 beats since the previous
       line (UltraStar Deluxe's threshold; the song's first line always; `NoteLaneGeometry.LeadInRemaining`, tested). Their bar sliding in from
       the left was tried and dropped: it sat unnoticed at the edge until the last 40 beats
+- [x] Duets: the next-line preview only when the voice does not rest before it (gap ≤ 6 s); solo always (tested)
 - [x] Progress bar always blue (it changed colour with the singing voice); duet lyrics lightly tinted in the
       singer's colour (50 %; 25 % was not visible), the next-line preview too, the lead-in bar in that colour;
       solo stays white / grey / blue
