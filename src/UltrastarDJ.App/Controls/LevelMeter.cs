@@ -33,12 +33,21 @@ public sealed class LevelMeter : Control
     {
         Rect b = new(Bounds.Size);
         double r = b.Height / 2;
-        context.DrawRectangle(Track ?? Brushes.Gray, null, new RoundedRect(b, r));
+        RoundedRect track = new(b, r);
+        context.DrawRectangle(Track ?? Brushes.Gray, null, track);
 
         double level = Math.Clamp(Level, 0, 1);
         if (level > 0)
         {
-            context.DrawRectangle(Fill ?? Brushes.White, null, new RoundedRect(new Rect(0, 0, b.Width * level, b.Height), r));
+            // A pill at least as wide as it is high, ending at the level and clipped to the track: a small level is a
+            // sliver along the track's rounded end. Drawn at its own width, its corners squeezed it into an upright stick
+            // that stood out of the track (2 % on the score screen).
+            double fillW = b.Width * level;
+            double pillW = Math.Max(fillW, b.Height);
+            using (context.PushClip(track))
+            {
+                context.DrawRectangle(Fill ?? Brushes.White, null, new RoundedRect(new Rect(fillW - pillW, 0, pillW, b.Height), r));
+            }
         }
 
         double mark = Mark;
