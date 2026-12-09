@@ -50,8 +50,12 @@ public interface IAudioBackend : IDisposable
     /// </summary>
     string? SinkOutputId(string sinkName);
 
-    /// <summary>Opens all input channels of a device at its default rate. Callback delivers interleaved frames.</summary>
-    IAudioLine OpenInput(string deviceId, int channels, double? sampleRateHz, AudioInputCallback callback);
+    /// <summary>
+    /// Opens all input channels of a device at its default rate. Callback delivers interleaved frames.
+    /// <paramref name="startTimeout"/>: how long to wait for the driver before <see cref="AudioDeviceNotRespondingException"/>
+    /// (null = the backend's default, a few seconds); callers off the UI thread may wait longer.
+    /// </summary>
+    IAudioLine OpenInput(string deviceId, int channels, double? sampleRateHz, AudioInputCallback callback, TimeSpan? startTimeout = null);
 
     /// <summary>
     /// Opens an output. <paramref name="channelOffset"/> selects the first channel of a stereo pair on multichannel

@@ -77,20 +77,60 @@ public sealed class AudioInputService : IDisposable
     /// <summary>Re-enumerates devices; only works while nothing is open. Returns false if streams are running.</summary>
     public bool RefreshDevices() => Backend.RefreshDevices();
 
-    /// <summary>Test mode: opens the given players' mics (replacing any running set). Restart-safe.</summary>
-    public void StartTest(IEnumerable<PlayerConfig> players)
+    /// <summary>
+    /// Test mode: opens the given players' mics (replacing any running set), off the UI thread. True when they run —
+    /// false if none could be opened, or a later start / <see cref="StopAll"/> took over meanwhile.
+    /// </summary>
+    public Task<bool> StartTestAsync(IEnumerable<PlayerConfig> players)
     {
         _gameMode = false;
-        Mics.Start(players.Where(p => p.Mic is not null).Select(p => new MicSlot(p.Id, p.Mic!, p.InputGain, p.Threshold)).ToList());
-        WarnNotResponding(Mics.NotResponding.Select(_players.Get).ToList());
+        return StartMicsAsync([.. players.Where(p => p.Mic is not null).Select(p => new MicSlot(p.Id, p.Mic!, p.InputGain, p.Threshold))], null);
     }
 
-    /// <summary>Opens the singers' mics for a song. A mic lost now raises <see cref="GameMicLost"/> instead of a toast.</summary>
-    public void StartGameMics(IReadOnlyList<MicSlot> slots)
+    /// <summary>
+    /// Opens the singers' mics for a song, off the UI thread (from the countdown on, so they are ready when it starts).
+    /// A slow device gets <see cref="GameOpenTimeout"/>: the song starts meanwhile and the mic joins when it answers.
+    /// A mic lost now raises <see cref="GameMicLost"/> instead of a toast.
+    /// </summary>
+    public Task<bool> StartGameMicsAsync(IReadOnlyList<MicSlot> slots)
     {
         _gameMode = true;
-        Mics.Start(slots);
-        WarnNotResponding(Mics.NotResponding.Select(_players.Get).ToList());
+        return StartMicsAsync(slots, GameOpenTimeout);
+    }
+
+    // A mic took 4.3 s to start right after the app started (dongle + a sound-tool app): it was dropped for the whole song.
+    private static readonly TimeSpan GameOpenTimeout = TimeSpan.FromSeconds(15);
+
+    // Starts run one after another (one mic engine); each knows its generation, and one that StopAll or a later start
+    // overtook while its devices opened closes them again.
+    private Task _starts = Task.CompletedTask;
+    private int _generation;
+
+    private async Task<bool> StartMicsAsync(IReadOnlyList<MicSlot> slots, TimeSpan? openTimeout)
+    {
+        int generation = Interlocked.Increment(ref _generation);
+        Task start = _starts.ContinueWith(_ =>
+        {
+            if (generation != Volatile.Read(ref _generation))
+            {
+                return;
+            }
+
+            Mics.Start(slots, openTimeout);
+            if (generation != Volatile.Read(ref _generation))
+            {
+                Mics.Stop();
+            }
+        }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+        _starts = start;
+        await start;
+        if (generation != Volatile.Read(ref _generation))
+        {
+            return false;
+        }
+
+        WarnNotResponding([.. Mics.NotResponding.Select(_players.Get)]);
+        return Mics.IsRunning;
     }
 
     /// <summary>
@@ -110,6 +150,7 @@ public sealed class AudioInputService : IDisposable
 
     public void StopAll()
     {
+        Interlocked.Increment(ref _generation);
         _gameMode = false;
         Monitor.Stop();
         Mics.Stop();

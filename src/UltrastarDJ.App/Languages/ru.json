@@ -26,6 +26,7 @@
   "audio_input.not_calibrated_for": "Не откалиброван для {0}",
   "audio_input.not_connected": "{0} — {1} (не подключён)",
   "audio_input.open_mic_live_meter": "Открыть микрофон: уровень и нота в реальном времени",
+  "audio_input.opening_mic": "Открываем микрофон…",
   "audio_input.output_missing": "Выход игры не найден — проверьте Аудиовыход",
   "audio_input.refresh_device_list_stop": "Обновить список устройств (сначала остановите проверку микрофонов; подключение определяется само)",
   "audio_input.right": "{0} — Правый",

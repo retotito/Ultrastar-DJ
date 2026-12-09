@@ -24,8 +24,11 @@ internal sealed class DeviceWatchdog(TimeSpan openTimeout, TimeSpan stopTimeout,
         }
     }
 
-    /// <summary>Runs <paramref name="open"/>; its result, or its own exception, or <see cref="AudioDeviceNotRespondingException"/>.</summary>
-    public T Open<T>(string deviceId, Func<T> open) where T : IDisposable
+    /// <summary>
+    /// Runs <paramref name="open"/>; its result, or its own exception, or <see cref="AudioDeviceNotRespondingException"/>
+    /// after <paramref name="timeout"/> (null = the default open timeout).
+    /// </summary>
+    public T Open<T>(string deviceId, TimeSpan? timeout, Func<T> open) where T : IDisposable
     {
         if (IsStuck(deviceId))
         {
@@ -34,12 +37,13 @@ internal sealed class DeviceWatchdog(TimeSpan openTimeout, TimeSpan stopTimeout,
         }
 
         Task<T> call = Task.Factory.StartNew(open, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-        if (Task.WaitAny([call], openTimeout) == 0)
+        TimeSpan limit = timeout ?? openTimeout;
+        if (Task.WaitAny([call], limit) == 0)
         {
             return call.GetAwaiter().GetResult();
         }
 
-        GiveUp(deviceId, call, "open", openTimeout, () => call.Result.Dispose());
+        GiveUp(deviceId, call, "open", limit, () => call.Result.Dispose());
         throw new AudioDeviceNotRespondingException(deviceId);
     }
 

@@ -132,6 +132,7 @@ public static class UltraStarParser
             {
                 FlushTrack();
                 player = 0;
+                lineStart = 0;   // each voice starts before its own first break
                 continue;
             }
 
@@ -139,6 +140,7 @@ public static class UltraStarParser
             {
                 FlushTrack();
                 player = 1;
+                lineStart = 0;   // each voice starts before its own first break
                 continue;
             }
 

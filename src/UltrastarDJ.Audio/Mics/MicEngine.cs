@@ -17,7 +17,8 @@ public sealed class MicEngine : IDisposable
 
     private readonly IAudioBackend _backend;
     private readonly ILogger<MicEngine> _log;
-    private readonly Dictionary<int, MicPipeline> _pipelines = [];
+    // Replaced whole, never changed in place: Start runs on a worker while the UI and the game ticker read it.
+    private volatile Dictionary<int, MicPipeline> _pipelines = [];
     private readonly List<DeviceStream> _streams = [];
     private readonly Lock _gate = new();
     private CancellationTokenSource? _cts;
@@ -42,60 +43,62 @@ public sealed class MicEngine : IDisposable
     /// <summary>Players whose mic device did not answer at the last <see cref="Start"/> (the others run without them).</summary>
     public IReadOnlyList<int> NotResponding { get; private set; } = [];
 
-    /// <summary>Opens streams for the given slots (replacing any running set) and starts analysing.</summary>
-    public void Start(IReadOnlyList<MicSlot> slots)
+    /// <summary>
+    /// Opens streams for the given slots (replacing any running set) and starts analysing. Blocks while the devices
+    /// open — up to <paramref name="openTimeout"/> each (null = the backend's default): call it off the UI thread. The
+    /// devices open outside the lock, so <see cref="Stop"/> from another thread never waits for a slow one.
+    /// </summary>
+    public void Start(IReadOnlyList<MicSlot> slots, TimeSpan? openTimeout = null)
     {
         Stop();
         List<int> notResponding = [];
+        List<(DeviceStream Stream, List<MicPipeline> Pipes)> opened = [];
+        foreach (IGrouping<string, MicSlot> byDevice in slots.GroupBy(s => s.Mic.DeviceId))
+        {
+            AudioDeviceInfo? info = _backend.Find(byDevice.Key);
+            if (info is null || !info.IsInput)
+            {
+                _log.LogWarning("Mic device missing: {Device}", byDevice.Key);
+                continue;
+            }
+
+            List<MicPipeline> pipes = [.. byDevice.Select(slot =>
+                new MicPipeline(slot.PlayerId, slot.Mic.Channel, info.DefaultSampleRateHz) { InputGain = slot.InputGain, Threshold = slot.Threshold })];
+            try
+            {
+                DeviceStream ds = new(pipes) { DeviceId = info.Id };
+                ds.Line = _backend.OpenInput(info.Id, Math.Min(2, info.MaxInputChannels), null, ds.OnInput, openTimeout);
+                opened.Add((ds, pipes));
+            }
+            catch (AudioDeviceNotRespondingException)
+            {
+                notResponding.AddRange(pipes.Select(p => p.PlayerId));
+            }
+            catch (AudioBackendException ex)
+            {
+                _log.LogError(ex, "Cannot open mic device {Device}", info.Id);
+            }
+        }
+
         NotResponding = notResponding;
+        if (opened.Count == 0)
+        {
+            return;
+        }
+
         lock (_gate)
         {
-            foreach (IGrouping<string, MicSlot> byDevice in slots.GroupBy(s => s.Mic.DeviceId))
+            Dictionary<int, MicPipeline> pipelines = [];
+            foreach ((DeviceStream ds, List<MicPipeline> pipes) in opened)
             {
-                AudioDeviceInfo? info = _backend.Find(byDevice.Key);
-                if (info is null || !info.IsInput)
+                _streams.Add(ds);
+                foreach (MicPipeline p in pipes)
                 {
-                    _log.LogWarning("Mic device missing: {Device}", byDevice.Key);
-                    continue;
-                }
-
-                List<MicPipeline> pipes = [];
-                foreach (MicSlot slot in byDevice)
-                {
-                    MicPipeline p = new(slot.PlayerId, slot.Mic.Channel, info.DefaultSampleRateHz) { InputGain = slot.InputGain, Threshold = slot.Threshold };
-                    _pipelines[slot.PlayerId] = p;
-                    pipes.Add(p);
-                }
-
-                try
-                {
-                    DeviceStream ds = new(pipes);
-                    ds.Line = _backend.OpenInput(info.Id, Math.Min(2, info.MaxInputChannels), null, ds.OnInput);
-                    ds.DeviceId = info.Id;
-                    _streams.Add(ds);
-                }
-                catch (AudioDeviceNotRespondingException)
-                {
-                    notResponding.AddRange(pipes.Select(p => p.PlayerId));
-                    foreach (MicPipeline p in pipes)
-                    {
-                        _pipelines.Remove(p.PlayerId);
-                    }
-                }
-                catch (AudioBackendException ex)
-                {
-                    _log.LogError(ex, "Cannot open mic device {Device}", info.Id);
-                    foreach (MicPipeline p in pipes)
-                    {
-                        _pipelines.Remove(p.PlayerId);
-                    }
+                    pipelines[p.PlayerId] = p;
                 }
             }
 
-            if (_streams.Count == 0)
-            {
-                return;
-            }
+            _pipelines = pipelines;
 
             _cts = new CancellationTokenSource();
             _loop = Task.Run(() => AnalyzeLoopAsync(_cts.Token));
@@ -119,7 +122,7 @@ public sealed class MicEngine : IDisposable
             }
 
             _streams.Clear();
-            _pipelines.Clear();
+            _pipelines = [];
         }
 
         if (cts is not null)

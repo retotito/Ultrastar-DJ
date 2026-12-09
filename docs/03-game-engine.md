@@ -36,9 +36,9 @@ stateDiagram-v2
   Idle --> Loaded: Load(song)   [validate, resolve MediaPlan, players load, wait Ready]
   Loaded --> Preview: Get ready  [beamers show title/cover]
   Preview --> Loaded: Home
-  Loaded --> Countdown: Play
-  Preview --> Countdown: Play
-  Countdown --> Playing: after 3-2-1 [start GameAudio, start mics, start ticker]
+  Loaded --> Countdown: Play  [start mics in the background]
+  Preview --> Countdown: Play  [start mics in the background]
+  Countdown --> Playing: after 3-2-1 [start GameAudio, start ticker]
   Playing --> Paused: Pause
   Paused --> Playing: Resume
   Playing --> Score: end reached or Stop
@@ -235,7 +235,8 @@ the app stops by itself — the whole song plays, outro included, as in UltraSta
 sooner. Only with neither known (a stream without a length): last note + 4 s.
 Elapsed = clock − start, remaining = end − clock, progress = elapsed / (end − start), all clamped. Built once in
 `PlaybackService.StartSong` (media length known); the auto-stop uses the same end. The beamer shows it in the bottom strip:
-the progress bar flush with the bottom edge (first player's colour, lead-in blue without players), elapsed /
+the progress bar flush with the bottom edge (always the lead-in blue — it once took the singing voice's colour, which
+confused in duets), elapsed /
 remaining pills just above it at the sides, and the lyrics anchored to the bar (the next phrase ends just above it).
 The strip is as high as its content; font sizes follow the screen height. Uses the display time (clock − output latency), like the lyrics.
 
@@ -255,12 +256,19 @@ presence, the rules are in `Core.Players.MicPresence` (tested).
   toast in the DJ window explains: plug in, assign, start again.
 - **Device does not answer** (switched-off wireless mic, or an app that changes sound or microphones holding the
   device — seen on macOS with a SingStar dongle and a volume-mixer app: CoreAudio's start never returned and the app
-  froze). Starting and stopping a stream run under `DeviceWatchdog` (tested): the caller waits at most 4 s (start) /
-  3 s (stop), the driver call goes on in the background. Until it returns the device is **stuck**: opening it fails at
+  froze). Starting and stopping a stream run under `DeviceWatchdog` (tested): the caller waits at most 4 s (start;
+  a song's mics 15 s) / 3 s (stop), the driver call goes on in the background. Until it returns the device is **stuck**: opening it fails at
   once (`AudioDeviceNotRespondingException`). A start that returns late is closed at once; then the next try works.
   The mic **stays assigned**; one toast "Mic doesn't answer" names the players (in a song: "the song plays without
   it"); Calibrate shows the same in its status line. Only the native open (`Pa_OpenStream`) holds the backend lock,
   so a stuck mic never blocks the monitor output or other mics. The device list is not re-read while the call hangs.
+- **Mics open off the UI thread** (`AudioInputService.StartTestAsync` / `StartGameMicsAsync`, one after another; a
+  start overtaken by Stop or a newer start closes its mics again). A song's mics open when the **countdown starts**:
+  the first open after the app started once took 4.3 s (dongle + a sound-tool app) — it froze the countdown at "1"
+  and, past the 4 s limit, the mic was dropped for the whole song. Now the countdown runs on, the song starts on time,
+  and a slow mic joins when it answers (until then its player sings into silence); the monitor follows once the mics
+  are open. `MicEngine.Start` opens the devices outside its lock and swaps its player list whole, so Stop and the
+  readers (UI, game ticker) never wait for a slow device. Test mic shows "Opening the mic…" meanwhile.
 - **Mic test is per player card** (Test / Stop); tested mics are one set opened together (L/R of one dongle share a
   stream); the monitor follows the tested mics. Closing the Audio Input panel (any way) stops all tests.
 
@@ -340,18 +348,28 @@ engine for state.
 
 ### Active phrase
 
+Lines switch at the **line breaks**, like UltraStar Deluxe (`src/base/UNote.pas`, `Sing`) — the standard singers and
+chart authors know. A break `- 120` is the `StartBeat` of the line after it (the last of several breaks in a row
+counts; each duet voice starts at 0 and follows its own breaks; a second number after `-` is ignored).
+
 ```
-activeLine = the LyricLine whose [firstNote.startBeat, lastNote.end] contains currentBeat,
-             else the next upcoming line.            (use firstNote.startBeat, not line.startBeat)
-activeLine is extended by min(micDelayBeats + 100 ms, gapToNextPhrase) so late mic data still lands in it.
+switch(next) = min(next.firstNote, max(next.startBeat, previous.end + micExtend))
+activeLine   = the last line whose switch has come; the first line before that, the last line after the last switch
+micExtend    = per player: micDelayBeats + 100 ms (pitch smoothing); 0 without players
 ```
 
-The extension is per player (their own mic delay; 100 ms for the pitch smoothing). It never runs past the next
-phrase's first note — the singer must see a note before singing it. Measured on the library with a 340 ms Bluetooth
-delay: the old cap (250 ms, at most half the pause) turned every page before its last note was filled (median
-190 ms missing); with this one 46 % of phrase ends are complete, the rest are phrases that follow without a pause.
-The scorer is not affected either way — it judges every beat, shown or not. Each page turn logs
-"Page turn P1: … ms of the last note not shown" (Debug) for measuring.
+So a sung line stays until the break after it — the chart author decides how long the singer can look back at how the
+notes went (a short line in a fast song with the break 2 s later stays 2 s) — and in a long pause the next line shows
+from its break (no empty lane). Safety nets: a line never goes before its last note is sung and the mic has caught up
+(a break set too early), and the next line shows by its first note at the latest (a break set after it). The lane and
+the lyrics switch together (`NoteLaneGeometry.ActiveLine`, tested).
+
+**Duets** add a rest: the voices take turns, and the waiting voice's next line showing 20 s ahead confused the
+singers. A voice's line shows from 3 s before its first note (at its break, if later) until 3 s after its last
+(at least until the mic caught up, at most until its break); in between that voice's lane is empty and its lyrics line
+gone. Lines that follow closely switch at the break as in a solo. The lyrics strip: both voices on → two lines (voice
+1 above voice 2), one on → its line large with the preview, none → empty. Solo songs have no rest (UltraStar Deluxe). The scorer is not affected — it judges every
+beat, shown or not. Each page turn logs "Page turn P1: … ms of the last note not shown" (Debug) for measuring.
 
 ### Note lane geometry (per phrase, recomputed only on phrase change)
 
@@ -398,8 +416,16 @@ not animated independently. (The prototype used a CSS animation to escape JS jan
 ### Lyrics bar
 
 Current phrase large, next phrase smaller/dimmed; per-syllable **sweep** = horizontal gradient at
-`(currentBeat − note.startBeat) / note.lengthBeats`; 3-second **lead-in bar** shrinking right→left before a
-phrase starts after a gap; `white-space: pre` semantics (syllable spaces preserved).
+`(currentBeat − note.startBeat) / note.lengthBeats`; `white-space: pre` semantics (syllable spaces preserved). Duets:
+the voices that are on (see "Active phrase"), voice 1 above voice 2; each line's white (and the preview of the next line) has a tint
+(50 %) of its singer's colour and sweeps in the full colour, the lead-in bar is in that colour too, so every line shows
+whose it is. Solo stays white (several players
+often sing the same line). **Lead-in bar**: blue, centred above the line,
+shrinking to the centre over the last 3 s before its first note — only after a pause of more than 8 beats since the
+previous line's last note (UltraStar Deluxe's threshold, `src/base/UDraw.pas`; where the break sits does not matter),
+so it does not flash between lines that follow closely; the song's first line always gets it (its wait is usually the
+`#GAP` before beat 0). (UltraStar Deluxe's bar sliding in from the left was tried and dropped: it
+sat unnoticed at the edge until the last 40 beats.) `NoteLaneGeometry.LeadInRemaining`, tested.
 
 ### Screens
 

@@ -414,6 +414,9 @@ public sealed class PlaybackService : IDisposable
         {
             _countdownDone.Clear();
             State = PlaybackState.Countdown;
+            // The mics open during the 3-2-1, in the background: a slow device (the first open after the app started took
+            // 4.3 s) neither freezes the countdown nor loses the song's start.
+            _ = StartMicsAsync([.. Singers().Select(s => _players.Get(s.PlayerId))]);
         }
     }
 
@@ -472,6 +475,7 @@ public sealed class PlaybackService : IDisposable
         if (State == PlaybackState.Countdown)
         {
             _countdownDone.Clear();
+            _audio.StopAll();
             State = PlaybackState.Loaded;
         }
     }
@@ -504,7 +508,6 @@ public sealed class PlaybackService : IDisposable
         double? mediaLengthSec = _media.Game.Duration is { } d ? d.TotalSeconds - (Plan?.AudioOriginSec ?? 0) : null;
         Timeline = SongTimeline.For(Song, Session.LastBeat, TailWithoutKnownEndSec, mediaLengthSec);
 
-        StartMics(active);
         BeginLowLatencyGc();
         _media.Game.Play();
         State = PlaybackState.Playing;
@@ -530,16 +533,19 @@ public sealed class PlaybackService : IDisposable
         }
     }
 
-    private void StartMics(IReadOnlyList<PlayerConfig> active)
+    /// <summary>
+    /// Opens the singers' mics (from the countdown), then their monitor on the game output — unless the song was stopped
+    /// or the countdown cancelled meanwhile. Until a mic is open its player sings into silence (scores nothing).
+    /// </summary>
+    private async Task StartMicsAsync(IReadOnlyList<PlayerConfig> active)
     {
         if (active.Count == 0)
         {
             return;
         }
 
-        _audio.StartGameMics(active.Select(p => new MicSlot(p.Id, p.Mic!, p.InputGain, p.Threshold)).ToList());
-        string? monitorOut = _outputs.GamePortAudioDeviceId();
-        if (monitorOut is not null)
+        bool open = await _audio.StartGameMicsAsync([.. active.Where(p => p.Mic is not null).Select(p => new MicSlot(p.Id, p.Mic!, p.InputGain, p.Threshold))]);
+        if (open && State is PlaybackState.Countdown or PlaybackState.Playing or PlaybackState.Paused && _outputs.GamePortAudioDeviceId() is { } monitorOut)
         {
             _audio.StartMonitor(monitorOut, _media.Game.ChannelOffset);
         }

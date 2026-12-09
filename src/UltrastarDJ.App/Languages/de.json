@@ -26,6 +26,7 @@
   "audio_input.not_calibrated_for": "Nicht kalibriert für {0}",
   "audio_input.not_connected": "{0} — {1} (nicht verbunden)",
   "audio_input.open_mic_live_meter": "Mikrofon öffnen: Pegel und Ton live",
+  "audio_input.opening_mic": "Mikrofon wird geöffnet…",
   "audio_input.output_missing": "Spiel-Ausgang nicht gefunden — Audio-Ausgang prüfen",
   "audio_input.refresh_device_list_stop": "Geräteliste aktualisieren (zuerst die Mikrofon-Tests stoppen; Einstecken wird von selbst erkannt)",
   "audio_input.right": "{0} — Rechts",

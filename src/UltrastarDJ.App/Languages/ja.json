@@ -26,6 +26,7 @@
   "audio_input.not_calibrated_for": "{0} では未キャリブレーション",
   "audio_input.not_connected": "{0} — {1}（未接続）",
   "audio_input.open_mic_live_meter": "このマイクを開く：レベルと音程をリアルタイム表示",
+  "audio_input.opening_mic": "マイクを開いています…",
   "audio_input.output_missing": "ゲーム出力が見つかりません — オーディオ出力を確認してください",
   "audio_input.refresh_device_list_stop": "デバイス一覧を更新（先にマイクテストを止めてください。接続は自動で検出されます）",
   "audio_input.right": "{0} — 右",

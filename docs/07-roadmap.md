@@ -958,6 +958,29 @@ GitHub #7 (eisenvater25): announce the next singers through the speaker, e.g. on
 - [x] Audio Input's DJ mic card has Test / Stop like a player card; a mic switched on by Test goes off with the panel
 - [x] Verified live (USB headset as DJ mic; on "Get ready", off from the countdown, singers' mics as before)
 
+## Sprint 40 — Lines switch at the line breaks, like UltraStar Deluxe  *(done)*
+
+From work on the Ultrastar Creator Tool: a short line in a fast song vanished right after it was sung, so the singer
+could not see how the notes went; moving a break had no effect. UltraStar Deluxe switches at the breaks.
+
+- [x] Note lane and lyrics switch together at the line break (`NoteLaneGeometry.ActiveLine`, tested): a sung line
+      stays until its break; long pauses show the next line from its break (no empty lane, no 3 s rule); never before
+      the line is sung + mic delay; the next line by its first note at the latest
+- [x] Duets: each voice from its own breaks; P2's first line no longer takes P1's last break (parser, tested). A voice
+      rests between its turns: its line shows from 3 s before until 3 s after it sings (the waiting voice's next line
+      20 s ahead confused); the strip shows the voices that are on (tested)
+- [x] Lead-in bar: our centred bar shrinking over the last 3 s, now only after a pause of > 8 beats since the previous
+      line (UltraStar Deluxe's threshold; the song's first line always; `NoteLaneGeometry.LeadInRemaining`, tested). Their bar sliding in from
+      the left was tried and dropped: it sat unnoticed at the edge until the last 40 beats
+- [x] Progress bar always blue (it changed colour with the singing voice); duet lyrics lightly tinted in the
+      singer's colour (50 %; 25 % was not visible), the next-line preview too, the lead-in bar in that colour;
+      solo stays white / grey / blue
+- [x] Mics no longer freeze the countdown: they open in the background from the countdown's start; a slow first open
+      (4.3 s after app start, dongle + Vorssaint) gets 15 s during a song and joins late instead of being dropped for
+      the whole song; Test mic opens in the background too ("Opening the mic…")
+- [x] Verified live: a fast song with short lines, a long instrumental, a duet ("Shallow"); the first song after app
+      start has its mic, the countdown runs smoothly
+
 ---
 
 ## Later / ideas

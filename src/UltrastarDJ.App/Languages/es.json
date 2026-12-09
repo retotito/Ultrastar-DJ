@@ -26,6 +26,7 @@
   "audio_input.not_calibrated_for": "Sin calibrar para {0}",
   "audio_input.not_connected": "{0} — {1} (no conectado)",
   "audio_input.open_mic_live_meter": "Abrir este micro: nivel y nota en directo",
+  "audio_input.opening_mic": "Abriendo el micrófono…",
   "audio_input.output_missing": "No se encontró la salida del juego — revisa Salida de audio",
   "audio_input.refresh_device_list_stop": "Actualizar la lista (detén antes las pruebas de micro; al enchufar se detecta solo)",
   "audio_input.right": "{0} — Derecho",

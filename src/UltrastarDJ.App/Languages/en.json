@@ -26,6 +26,7 @@
   "audio_input.not_calibrated_for": "Not calibrated for {0}",
   "audio_input.not_connected": "{0} — {1} (not connected)",
   "audio_input.open_mic_live_meter": "Open this mic: live meter and note",
+  "audio_input.opening_mic": "Opening the mic…",
   "audio_input.output_missing": "The game output was not found — check Audio Output",
   "audio_input.refresh_device_list_stop": "Refresh device list (stop the mic tests first; plugging in is detected by itself)",
   "audio_input.right": "{0} — Right",

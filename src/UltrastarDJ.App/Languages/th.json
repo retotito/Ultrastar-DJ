@@ -26,6 +26,7 @@
   "audio_input.not_calibrated_for": "ยังไม่ได้ปรับเทียบสำหรับ {0}",
   "audio_input.not_connected": "{0} — {1} (ไม่ได้เชื่อมต่อ)",
   "audio_input.open_mic_live_meter": "เปิดไมค์นี้: แสดงระดับเสียงและโน้ตแบบสด",
+  "audio_input.opening_mic": "กำลังเปิดไมค์…",
   "audio_input.output_missing": "ไม่พบเอาต์พุตเกม — ตรวจสอบเอาต์พุตเสียง",
   "audio_input.refresh_device_list_stop": "รีเฟรชรายการอุปกรณ์ (หยุดทดสอบไมค์ก่อน การเสียบอุปกรณ์จะตรวจพบเอง)",
   "audio_input.right": "{0} — ขวา",

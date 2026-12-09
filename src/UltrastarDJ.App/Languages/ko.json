@@ -26,6 +26,7 @@
   "audio_input.not_calibrated_for": "{0}에 보정 안 됨",
   "audio_input.not_connected": "{0} — {1} (연결 안 됨)",
   "audio_input.open_mic_live_meter": "이 마이크 열기: 실시간 레벨과 음",
+  "audio_input.opening_mic": "마이크를 여는 중…",
   "audio_input.output_missing": "게임 출력을 찾을 수 없습니다 — 오디오 출력을 확인하세요",
   "audio_input.refresh_device_list_stop": "장치 목록 새로 고침 (먼저 마이크 테스트를 멈추세요. 연결은 자동으로 감지됩니다)",
   "audio_input.right": "{0} — 오른쪽",

@@ -120,6 +120,22 @@ public class UltraStarParserTests
     }
 
     [Fact]
+    public void ParseNotes_LineBreak_IsTheStartBeatOfTheLineAfterIt_TheLastOfSeveralCounts()
+    {
+        IReadOnlyList<NoteTrack> tracks = UltraStarParser.ParseNotes(": 0 2 0 a\n- 20\n- 30\n: 40 2 0 b\n- 50 60\n: 70 2 0 c\nE\n");
+
+        Assert.Equal([0, 30, 50], tracks[0].Lines.Select(l => l.StartBeat));
+    }
+
+    [Fact]
+    public void ParseNotes_Duet_SecondVoiceStartsWithoutTheFirstVoicesLastBreak()
+    {
+        IReadOnlyList<NoteTrack> tracks = UltraStarParser.ParseNotes("P1\n: 0 2 0 a\n- 400\n: 500 2 0 b\nP2\n: 8 2 0 c\nE\n");
+
+        Assert.Equal(0, tracks[1].Lines[0].StartBeat);
+    }
+
+    [Fact]
     public void ParseNotes_CrLf_DoesNotLeakCarriageReturnIntoSyllable()
     {
         IReadOnlyList<NoteTrack> tracks = UltraStarParser.ParseNotes(": 0 2 0 hi\r\n: 2 2 0 there\r\nE\r\n");

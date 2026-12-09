@@ -56,26 +56,73 @@ public static class NoteLaneGeometry
     }
 
     /// <summary>
-    /// The phrase to show at <paramref name="beat"/>: the one containing it, else the next upcoming one, else the last.
-    /// <paramref name="extendBeats"/> keeps a phrase active past its end so late mic data still lands in it, but never
-    /// past the next phrase's first note: the singer must see what comes before singing it.
-    /// With <paramref name="leadInBeats"/> an upcoming phrase only shows that close to its start, and nothing shows
-    /// after the last one: a duet voice that is silent for a while has an empty lane, not its next phrase all along.
+    /// The phrase to show at <paramref name="beat"/>, switched at the line breaks like UltraStar Deluxe (src/base/UNote.pas,
+    /// Sing): the current line is the last one whose break ("- 120", its <see cref="LyricLine.StartBeat"/>) has come, so
+    /// a line stays until the break after it and the chart decides how long a sung line stays visible. Before the first
+    /// break the first line shows, after the last the last line. Two safety nets on top: a line never goes before it is
+    /// sung plus <paramref name="extendBeats"/> (the mic delay, so its notes still fill), and the next line shows by its
+    /// first note at the latest (a break set after it).
     /// </summary>
-    public static LyricLine? ActiveLine(NoteTrack track, double beat, double extendBeats = 0, double leadInBeats = double.PositiveInfinity)
+    /// <remarks>
+    /// <paramref name="restBeats"/> (duets, where the voices take turns): a voice also rests in between — its next line
+    /// shows at most that long before its first note, a sung line at most that long after its last (but never before
+    /// the mic caught up); in between null. Without it (solo) a line always shows, as in UltraStar Deluxe.
+    /// </remarks>
+    public static LyricLine? ActiveLine(NoteTrack track, double beat, double extendBeats = 0, double? restBeats = null)
     {
         IReadOnlyList<LyricLine> lines = track.Lines;
-        for (int i = 0; i < lines.Count; i++)
+        if (lines.Count == 0)
         {
-            LyricLine l = lines[i];
-            double gapToNext = i + 1 < lines.Count ? lines[i + 1].FirstNoteBeat - l.EndBeat : double.MaxValue;
-            double end = l.EndBeat + Math.Min(extendBeats, gapToNext);
-            if (beat < end)
+            return null;
+        }
+
+        int current = 0;
+        for (int i = 1; i < lines.Count; i++)
+        {
+            if (beat >= SwitchBeat(lines[i - 1], lines[i], extendBeats))
             {
-                return beat < l.FirstNoteBeat - leadInBeats ? null : l;
+                current = i;
             }
         }
 
-        return lines.Count > 0 && double.IsPositiveInfinity(leadInBeats) ? lines[^1] : null;
+        if (restBeats is not { } rest)
+        {
+            return lines[current];
+        }
+
+        double stayBeats = Math.Max(rest, extendBeats);
+        LyricLine line = lines[current];
+        if (beat < line.FirstNoteBeat - rest)
+        {
+            // Too early for this line: the one before may still stay a little after it was sung.
+            return current > 0 && beat < lines[current - 1].EndBeat + stayBeats ? lines[current - 1] : null;
+        }
+
+        return beat < line.EndBeat + stayBeats ? line : null;
+    }
+
+    /// <summary>When <paramref name="next"/> takes over from <paramref name="previous"/> (see <see cref="ActiveLine"/>).</summary>
+    public static double SwitchBeat(LyricLine previous, LyricLine next, double extendBeats = 0)
+        => Math.Min(next.FirstNoteBeat, Math.Max(next.StartBeat, previous.EndBeat + extendBeats));
+
+    // UltraStar Deluxe's threshold (src/base/UDraw.pas, SingDrawLyricHelper): a bar only before a wait of more than 8 beats.
+    private const double LeadInMinBeats = 8;
+
+    /// <summary>
+    /// The lead-in bar before <paramref name="line"/>: 1 … 0 over the last <paramref name="windowBeats"/> before its
+    /// first note, or null — outside that window, or after a pause of 8 beats or less since the previous line's last
+    /// note (lines that follow closely get no bar; where the break sits does not matter). The song's first line
+    /// (<paramref name="previousEndBeat"/> null) always gets it: its wait is usually the #GAP before beat 0.
+    /// </summary>
+    public static double? LeadInRemaining(LyricLine line, double beat, double windowBeats, double? previousEndBeat)
+    {
+        double leftBeats = line.FirstNoteBeat - beat;
+        bool closeToPrevious = line.FirstNoteBeat - previousEndBeat <= LeadInMinBeats;
+        if (closeToPrevious || leftBeats <= 0 || leftBeats > windowBeats)
+        {
+            return null;
+        }
+
+        return leftBeats / windowBeats;
     }
 }

@@ -27,7 +27,6 @@ public sealed class GameOverlayControl : Control
     private static readonly FontFamily Font = FontFamily.Parse("fonts:Inter#Inter");
     private static readonly Typeface Regular = new(Font, FontStyle.Normal, FontWeight.SemiBold);
     private static readonly Typeface Bold = new(Font, FontStyle.Normal, FontWeight.Bold);
-    private const double LaneLeadInMs = 3000;
     // How long after its beat a sung pitch still settles in the mic pipeline's smoothing.
     private const double PitchSettleMs = 100;
     private static readonly IBrush LyricsBackdrop = new SolidColorBrush(Color.FromArgb(0x8C, 0, 0, 0));
@@ -38,8 +37,8 @@ public sealed class GameOverlayControl : Control
     private static readonly IBrush TimePill = new SolidColorBrush(Color.FromArgb(0x26, 0xFF, 0xFF, 0xFF));
     private static readonly IBrush ProgressTrack = new SolidColorBrush(Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF));
 
-    private const double LeadInSec = 3.0;
     private const double ProgressBarH = 6;
+    private const double LeadInSec = 3.0;
     // Gap between the bottom of the lyrics / time pills and the progress bar.
     private const double AboveBar = 8;
     // Room above the current line for the lead-in bar (drawn 10 px above it, 6 px high) plus a little air.
@@ -191,8 +190,9 @@ public sealed class GameOverlayControl : Control
             AdvanceMeterClock();
 
             ctx.FillRectangle(LyricsBackdrop, new Rect(0, lyricsArea.Y, bounds.Width, lyricsH + ProgressBarH));
-            IBrush sweep = DrawVoices(ctx, lyricsArea, scene, beat, pos, mainSize, nextSize);
-            DrawTimes(ctx, lyricsArea, bar, scene, sweep, timeSize);
+            DrawVoices(ctx, lyricsArea, scene, beat, pos, mainSize, nextSize);
+            // Always the lead-in blue: the bar is the song's progress, not who sings (it changed colour with the voice).
+            DrawTimes(ctx, lyricsArea, bar, scene, LeadIn, timeSize);
         }
     }
 
@@ -271,13 +271,10 @@ public sealed class GameOverlayControl : Control
         bool plain = ReduceEffects;
         // What this player's mic is singing now (song beat − mic delay): the sung fill grows up to it, like the scorer.
         double sungBeat = scene.Session.SungBeatAt(pos, player.Id);
-        // The page stays until the mic has caught up with its last note (plus the pitch smoothing), so a Bluetooth
-        // speaker's long delay still fills it — or until the next phrase's first note, whichever comes first.
-        double extend = beat - sungBeat + BeatMath.MsToBeats(scene.Session.Song.Bpm, PitchSettleMs);
-        // A phrase appears 3 s before it is sung (like the lyrics' lead-in bar); a voice with nothing to sing for
-        // longer has an empty lane — in a duet the other voice's turn, in a solo song a long instrumental.
-        double leadIn = BeatMath.MsToBeats(scene.Session.Song.Bpm, LaneLeadInMs);
-        LyricLine? line = NoteLaneGeometry.ActiveLine(state.Track, beat, extend, leadIn);
+        // Pages turn at the line breaks (UltraStar Deluxe), but never before the mic has caught up with the last note
+        // (plus the pitch smoothing), so a Bluetooth speaker's long delay still fills it.
+        double extend = MicExtendBeats(scene, player.Id, beat, pos);
+        LyricLine? line = NoteLaneGeometry.ActiveLine(state.Track, beat, extend, DuetRestBeats(scene.Session.Song));
         LogPageTurn(scene, player.Id, line, sungBeat);
         if (line is null)
         {
@@ -709,6 +706,16 @@ public sealed class GameOverlayControl : Control
     private static Rect BoxRect(NoteBox box, Rect lane, double rowH, double barH)
         => new(lane.X + lane.Width * box.X, lane.Y + box.Row * rowH + (rowH - barH) / 2, Math.Max(3, lane.Width * box.Width), barH);
 
+    // Duets: the voices take turns; a voice shows its line from 3 s before until 3 s after it sings, and rests between.
+    private const double DuetRestMs = 3000;
+
+    /// <summary>In a duet the rest around each voice's lines (NoteLaneGeometry.ActiveLine); null in a solo song.</summary>
+    private static double? DuetRestBeats(Song song) => song.Notes is { Count: > 1 } ? BeatMath.MsToBeats(song.Bpm, DuetRestMs) : null;
+
+    /// <summary>How far the player's mic lags behind the song, in beats, plus the pitch smoothing.</summary>
+    private static double MicExtendBeats(GameScene scene, int playerId, double beat, double pos)
+        => beat - scene.Session.SungBeatAt(pos, playerId) + BeatMath.MsToBeats(scene.Session.Song.Bpm, PitchSettleMs);
+
     // One line per page turn: how much of the last note the mic had not delivered yet (0 = the page was complete).
     private void LogPageTurn(GameScene scene, int playerId, LyricLine? line, double sungBeat)
     {
@@ -764,28 +771,29 @@ public sealed class GameOverlayControl : Control
     // The voices this display shows lyrics for, with the colour each sweeps in: its singers' voices (each in the colour
     // of the first player singing it here), or — no singer on this display — every voice of the song, neutral.
     // Reused per frame: no allocation.
-    private readonly List<(NoteTrack Track, IBrush Sweep)> _voices = new(2);
+    private readonly List<(NoteTrack Track, IBrush Sweep, double Extend)> _voices = new(2);
 
     /// <summary>
-    /// The lyrics strip: one voice on (singing, or within the lead-in) → its line and the next, in its colour; both voices
-    /// of a duet on at once → two lines, voice 1 above voice 2, each in its colour; none on → the voice that comes next.
-    /// Returns the colour the progress bar uses.
+    /// The lyrics strip: one voice on this display → its line and the next, in its colour; a duet → the voices that are
+    /// on (3 s around their lines): both → two lines, voice 1 above voice 2, each in its colour; one → its line and the
+    /// next. Lines turn at the line breaks, with the singer's lane.
     /// </summary>
-    private IBrush DrawVoices(DrawingContext ctx, Rect area, GameScene scene, double beat, double pos, double mainSize, double nextSize)
+    private void DrawVoices(DrawingContext ctx, Rect area, GameScene scene, double beat, double pos, double mainSize, double nextSize)
     {
         _voices.Clear();
         foreach (ScenePlayer p in scene.Players)
         {
             NoteTrack t = scene.Lanes[p.Id].Track;
             bool known = false;
-            foreach ((NoteTrack Track, IBrush _) seen in _voices)
+            foreach ((NoteTrack Track, IBrush Sweep, double Extend) seen in _voices)
             {
                 known |= ReferenceEquals(seen.Track, t);
             }
 
             if (!known)
             {
-                _voices.Add((t, p.Brush));
+                // The lyrics turn with this singer's lane.
+                _voices.Add((t, p.Brush, MicExtendBeats(scene, p.Id, beat, pos)));
             }
         }
 
@@ -793,58 +801,43 @@ public sealed class GameOverlayControl : Control
         {
             foreach (NoteTrack t in scene.Session.Song.Notes!)
             {
-                _voices.Add((t, LeadIn));
+                _voices.Add((t, LeadIn, 0));
             }
         }
 
-        Song song = scene.Session.Song;
+        double bpm = scene.Session.Song.Bpm;
+        double? rest = DuetRestBeats(scene.Session.Song);
         if (_voices.Count == 1)
         {
-            DrawLyrics(ctx, area, _voices[0].Track, song, _voices[0].Sweep, beat, pos, mainSize, nextSize, ref _lyrics);
-            return _voices[0].Sweep;
+            DrawLyrics(ctx, area, _voices[0], beat, bpm, rest, mainSize, nextSize, ref _lyrics);
+            return;
         }
 
-        // Which voices are on: singing now, or due within the lead-in (as the lanes).
-        double leadIn = BeatMath.MsToBeats(song.Bpm, LaneLeadInMs);
-        (NoteTrack Track, IBrush Sweep) a = _voices[0], b = _voices[1];
-        LyricLine? lineA = NoteLaneGeometry.ActiveLine(a.Track, beat, 0, leadIn);
-        LyricLine? lineB = NoteLaneGeometry.ActiveLine(b.Track, beat, 0, leadIn);
-        if (lineA is not null && lineB is not null)
+        // A duet: a voice is on from 3 s before until 3 s after it sings. Both on → two lines in the same strip (it
+        // keeps its height), a bit smaller, no preview, voice 1 above voice 2; one on → its line and preview, large.
+        (NoteTrack Track, IBrush Sweep, double Extend) a = _voices[0], b = _voices[1];
+        bool onA = NoteLaneGeometry.ActiveLine(a.Track, beat, a.Extend, rest) is not null;
+        bool onB = NoteLaneGeometry.ActiveLine(b.Track, beat, b.Extend, rest) is not null;
+        if (onA && onB)
         {
-            // Both sing: two lines in the same strip (it keeps its height), a bit smaller, no preview.
             double size = mainSize * 0.75;
             double bottom = area.Bottom - AboveBar;
-            DrawLyrics(ctx, area, a.Track, song, a.Sweep, beat, pos, size, nextSize, ref _lyricsA, bottom - size * 2.7);
-            DrawLyrics(ctx, area, b.Track, song, b.Sweep, beat, pos, size, nextSize, ref _lyricsB, bottom - size * 1.35);
-            return a.Sweep;
+            DrawLyrics(ctx, area, a, beat, bpm, rest, size, nextSize, ref _lyricsA, bottom - size * 2.7);
+            DrawLyrics(ctx, area, b, beat, bpm, rest, size, nextSize, ref _lyricsB, bottom - size * 1.35);
+            return;
         }
 
-        // One voice on — or none: the one whose next phrase comes first.
-        bool showA = lineA is not null || (lineB is null && FirstNoteAfter(a.Track, beat) <= FirstNoteAfter(b.Track, beat));
-        (NoteTrack Track, IBrush Sweep) v = showA ? a : b;
-        DrawLyrics(ctx, area, v.Track, song, v.Sweep, beat, pos, mainSize, nextSize, ref _lyrics);
-        return v.Sweep;
-    }
-
-    private static double FirstNoteAfter(NoteTrack track, double beat)
-    {
-        foreach (LyricLine l in track.Lines)
-        {
-            if (l.EndBeat > beat)
-            {
-                return l.FirstNoteBeat;
-            }
-        }
-
-        return double.MaxValue;
+        (NoteTrack Track, IBrush Sweep, double Extend) v = onB ? b : a;
+        DrawLyrics(ctx, area, v, beat, bpm, rest, mainSize, nextSize, ref _lyrics);
     }
 
     // cache: the slot this line is cached in (single voice, or voice 1 / voice 2 of a duet). top: where the line goes —
     // null = the normal layout (line above its preview, anchored to the bar); set = a duet line, without preview.
-    private static void DrawLyrics(DrawingContext ctx, Rect area, NoteTrack track, Song song, IBrush sweep, double beat, double pos,
-        double mainSize, double nextSize, ref LyricsCache? cache, double? top = null)
+    private static void DrawLyrics(DrawingContext ctx, Rect area, (NoteTrack Track, IBrush Sweep, double Extend) voice, double beat, double bpm,
+        double? rest, double mainSize, double nextSize, ref LyricsCache? cache, double? top = null)
     {
-        LyricLine? line = NoteLaneGeometry.ActiveLine(track, beat);
+        (NoteTrack track, IBrush sweep, double extend) = voice;
+        LyricLine? line = NoteLaneGeometry.ActiveLine(track, beat, extend, rest);
         if (line is null)
         {
             return;
@@ -852,7 +845,7 @@ public sealed class GameOverlayControl : Control
 
         LyricsCache c = cache is { } cached && ReferenceEquals(cached.Line, line) && cached.Size == mainSize && ReferenceEquals(cached.Sweep, sweep)
             ? cached
-            : (cache = BuildLyrics(track, line, mainSize, nextSize, sweep));
+            : (cache = BuildLyrics(track, line, mainSize, nextSize, sweep, duet: rest is not null));
 
         // Anchored to the bottom: the next phrase ends just above the progress bar, the current line above it.
         double y = top ?? area.Bottom - AboveBar - nextSize * 1.3 - mainSize * 1.35;
@@ -876,13 +869,13 @@ public sealed class GameOverlayControl : Control
             x += ft.WidthIncludingTrailingWhitespace;
         }
 
-        // Lead-in bar before a phrase that follows a gap: shrinks right→left over 3 s.
-        double phraseStartSec = BeatMath.SecondsAt(line.FirstNoteBeat, song.Bpm, song.GapMs);
-        double until = phraseStartSec - pos;
-        if (until is > 0 and <= LeadInSec)
+        // Lead-in bar: shrinks to the centre over the last 3 s before the first note — only when the line's first note
+        // comes more than 8 beats after its break, so it does not flash between lines that follow closely.
+        if (NoteLaneGeometry.LeadInRemaining(line, beat, BeatMath.MsToBeats(bpm, LeadInSec * 1000), PreviousEndBeat(track, line)) is { } remaining)
         {
-            double w = area.Width * 0.3 * (until / LeadInSec);
-            ctx.FillRectangle(LeadIn, new Rect(area.X + (area.Width - w) / 2, y - 10, w, 6));
+            double w = area.Width * 0.3 * remaining;
+            // In a duet in the singer's colour, like the line it announces.
+            ctx.FillRectangle(rest is null ? LeadIn : sweep, new Rect(area.X + (area.Width - w) / 2, y - 10, w, 6));
         }
 
         if (c.Next is { } next && top is null)
@@ -891,15 +884,33 @@ public sealed class GameOverlayControl : Control
         }
     }
 
-    private static LyricsCache BuildLyrics(NoteTrack track, LyricLine line, double mainSize, double nextSize, IBrush sweep)
+    /// <summary>Where the line before <paramref name="line"/> ends; null for the song's first line.</summary>
+    private static double? PreviousEndBeat(NoteTrack track, LyricLine line)
     {
-        // White and swept copy of every syllable, built once per line (never re-coloured while drawing).
+        IReadOnlyList<LyricLine> lines = track.Lines;
+        for (int i = 1; i < lines.Count; i++)
+        {
+            if (ReferenceEquals(lines[i], line))
+            {
+                return lines[i - 1].EndBeat;
+            }
+        }
+
+        return null;
+    }
+
+    private static LyricsCache BuildLyrics(NoteTrack track, LyricLine line, double mainSize, double nextSize, IBrush sweep, bool duet)
+    {
+        // White and swept copy of every syllable, built once per line (never re-coloured while drawing). In a duet the
+        // white — and the grey preview of the next line — takes a tint of the singer's colour, so each line shows whose
+        // it is; solo stays white / grey (several players often sing the same line).
+        IBrush text = duet ? Tinted(sweep) : LyricsText;
         FormattedText[] parts = new FormattedText[line.Notes.Count];
         FormattedText[] swept = new FormattedText[line.Notes.Count];
         double total = 0;
         for (int i = 0; i < parts.Length; i++)
         {
-            parts[i] = new FormattedText(line.Notes[i].Syllable, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Bold, mainSize, LyricsText);
+            parts[i] = new FormattedText(line.Notes[i].Syllable, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Bold, mainSize, text);
             swept[i] = new FormattedText(line.Notes[i].Syllable, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Bold, mainSize, sweep);
             total += parts[i].WidthIncludingTrailingWhitespace;
         }
@@ -916,8 +927,22 @@ public sealed class GameOverlayControl : Control
 
         FormattedText? next = nextLine is null
             ? null
-            : new FormattedText(string.Concat(nextLine.Notes.Select(n => n.Syllable)), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Regular, nextSize, LyricsNext);
+            : new FormattedText(string.Concat(nextLine.Notes.Select(n => n.Syllable)), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Regular, nextSize, duet ? text : LyricsNext);
         return new LyricsCache(line, mainSize, sweep, parts, swept, total, next);
+    }
+
+    // How much of the singer's colour goes into a duet line's white.
+    private const double DuetTint = 0.5;
+
+    private static IBrush Tinted(IBrush colour)
+    {
+        if (colour is not ISolidColorBrush { Color: var c })
+        {
+            return LyricsText;
+        }
+
+        static byte Mix(byte channel) => (byte)Math.Round(255 + (channel - 255) * DuetTint);
+        return new SolidColorBrush(Color.FromRgb(Mix(c.R), Mix(c.G), Mix(c.B)));
     }
 
     private static FormattedText SyllableText(string text, IBrush brush)

@@ -26,6 +26,7 @@
   "audio_input.not_calibrated_for": "{0} के लिए कैलिब्रेट नहीं",
   "audio_input.not_connected": "{0} — {1} (जुड़ा नहीं)",
   "audio_input.open_mic_live_meter": "यह माइक खोलें: लाइव स्तर और सुर",
+  "audio_input.opening_mic": "माइक खुल रहा है…",
   "audio_input.output_missing": "गेम आउटपुट नहीं मिला — ऑडियो आउटपुट जाँचें",
   "audio_input.refresh_device_list_stop": "डिवाइस सूची रीफ़्रेश करें (पहले माइक टेस्ट रोकें; प्लग करना अपने आप पता चलता है)",
   "audio_input.right": "{0} — दायाँ",

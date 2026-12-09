@@ -23,13 +23,13 @@ public class DeviceWatchdogTests
     public void Open_ThatAnswers_ReturnsItsResult()
     {
         Line line = new();
-        Assert.Same(line, Watchdog().Open("mic", () => line));
+        Assert.Same(line, Watchdog().Open("mic", null, () => line));
     }
 
     [Fact]
     public void Open_ThatFails_RethrowsTheOriginalException()
     {
-        Assert.Throws<AudioBackendException>(() => Watchdog().Open<Line>("mic", () => throw new AudioBackendException("refused")));
+        Assert.Throws<AudioBackendException>(() => Watchdog().Open<Line>("mic", null, () => throw new AudioBackendException("refused")));
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public class DeviceWatchdogTests
         using ManualResetEventSlim release = new();
         long start = System.Diagnostics.Stopwatch.GetTimestamp();
 
-        AudioDeviceNotRespondingException ex = Assert.Throws<AudioDeviceNotRespondingException>(() => dog.Open("mic", () => { release.Wait(); return new Line(); }));
+        AudioDeviceNotRespondingException ex = Assert.Throws<AudioDeviceNotRespondingException>(() => dog.Open("mic", null, () => { release.Wait(); return new Line(); }));
 
         Assert.Equal("mic", ex.DeviceId);
         Assert.True(System.Diagnostics.Stopwatch.GetElapsedTime(start) < TimeSpan.FromSeconds(2));
@@ -53,10 +53,10 @@ public class DeviceWatchdogTests
     {
         DeviceWatchdog dog = Watchdog();
         using ManualResetEventSlim release = new();
-        Assert.Throws<AudioDeviceNotRespondingException>(() => dog.Open("mic", () => { release.Wait(); return new Line(); }));
+        Assert.Throws<AudioDeviceNotRespondingException>(() => dog.Open("mic", null, () => { release.Wait(); return new Line(); }));
 
         bool called = false;
-        Assert.Throws<AudioDeviceNotRespondingException>(() => dog.Open("mic", () => { called = true; return new Line(); }));
+        Assert.Throws<AudioDeviceNotRespondingException>(() => dog.Open("mic", null, () => { called = true; return new Line(); }));
 
         Assert.False(called);
         release.Set();
@@ -68,13 +68,20 @@ public class DeviceWatchdogTests
         DeviceWatchdog dog = Watchdog();
         using ManualResetEventSlim release = new();
         Line late = new();
-        Assert.Throws<AudioDeviceNotRespondingException>(() => dog.Open("mic", () => { release.Wait(); return late; }));
+        Assert.Throws<AudioDeviceNotRespondingException>(() => dog.Open("mic", null, () => { release.Wait(); return late; }));
 
         release.Set();
         Assert.True(SpinWait.SpinUntil(() => !dog.IsStuck("mic"), TimeSpan.FromSeconds(2)));
         Assert.True(late.Disposed);
         Line again = new();
-        Assert.Same(again, dog.Open("mic", () => again));
+        Assert.Same(again, dog.Open("mic", null, () => again));
+    }
+
+    [Fact]
+    public void Open_WithALongerTimeout_WaitsForASlowDevice()
+    {
+        Line line = new();
+        Assert.Same(line, Watchdog().Open("mic", TimeSpan.FromSeconds(5), () => { Thread.Sleep(400); return line; }));
     }
 
     [Fact]

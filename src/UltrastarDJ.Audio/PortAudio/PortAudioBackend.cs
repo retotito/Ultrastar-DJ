@@ -196,10 +196,10 @@ public sealed class PortAudioBackend : IAudioBackend
         public readonly int DefaultOutputDevice;
     }
 
-    public IAudioLine OpenInput(string deviceId, int channels, double? sampleRateHz, AudioInputCallback callback)
+    public IAudioLine OpenInput(string deviceId, int channels, double? sampleRateHz, AudioInputCallback callback, TimeSpan? startTimeout = null)
     {
         _log.LogInformation("Opening input {Device}", deviceId);
-        return _watchdog.Open(deviceId, () =>
+        return _watchdog.Open(deviceId, startTimeout, () =>
         {
             PaStream stream;
             lock (InitLock)
@@ -215,7 +215,7 @@ public sealed class PortAudioBackend : IAudioBackend
 
     public IAudioLine OpenOutput(string deviceId, int channelOffset, double? sampleRateHz, AudioOutputCallback callback)
     {
-        return _watchdog.Open(deviceId, () =>
+        return _watchdog.Open(deviceId, null, () =>
         {
             PaStream stream;
             lock (InitLock)

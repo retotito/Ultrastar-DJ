@@ -146,9 +146,17 @@ public sealed partial class PlayersPanelViewModel : ViewModelBase, IDisposable
         ApplyTests();
     }
 
-    /// <summary>(Re)opens the tested players' mics; drops players that lost their mic. While any mic is tested it is heard on the monitor output.</summary>
-    private void ApplyTests()
+    /// <summary>
+    /// (Re)opens the tested players' mics; drops players that lost their mic. While any mic is tested it is heard on the
+    /// monitor output. The mics open off the UI thread (a slow device takes seconds); a newer call takes over.
+    /// </summary>
+    private void ApplyTests() => _ = ApplyTestsAsync();
+
+    private int _applyCall;
+
+    private async Task ApplyTestsAsync()
     {
+        int call = ++_applyCall;
         _tested.RemoveWhere(id => _players.Get(id).Mic is null);
         if (_tested.Count == 0)
         {
@@ -158,7 +166,13 @@ public sealed partial class PlayersPanelViewModel : ViewModelBase, IDisposable
         }
         else
         {
-            _audio.StartTest(_tested.Select(_players.Get));
+            Status = L.T("audio_input.opening_mic");
+            await _audio.StartTestAsync([.. _tested.Select(_players.Get)]);
+            if (call != _applyCall)
+            {
+                return;   // a newer test or Stop took over meanwhile; it updates the cards
+            }
+
             Testing = _audio.Mics.IsRunning;
             Status = Testing ? "" : L.T("audio_input.cannot_open_mic");
             StartMonitor();

@@ -143,67 +143,184 @@ public class NoteLaneGeometryTests
         Assert.InRange(NoteLaneGeometry.PitchToRow(40, 0, 12), 0, 11);
     }
 
-    [Fact]
-    public void ActiveLine_PicksContainingThenUpcoming()
-    {
-        LyricLine l1 = new(0, [new Note(NoteType.Normal, 0, 4, 0, "a")]);
-        LyricLine l2 = new(20, [new Note(NoteType.Normal, 20, 4, 0, "b")]);
-        NoteTrack t = new(0, [l1, l2]);
+    // Phrases switch at the line break ("- 120"), like UltraStar Deluxe: a line stays until the break after it, the
+    // next appears at its break. Safety nets: never before the old line is sung (+ mic delay), and the next line shows
+    // by its first note at the latest.
+    private static Note N(int start, int length = 4) => new(NoteType.Normal, start, length, 0, "x");
 
-        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, 2));
-        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 10));   // gap → next upcoming
-        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 99));   // past the end → last
+    private static NoteTrack Track(params LyricLine[] lines) => new(0, lines);
+
+    [Fact]
+    public void ActiveLine_BreakRightAfterAShortLine_SwitchesThere()
+    {
+        LyricLine l1 = new(0, [N(0)]), l2 = new(5, [N(40)]);
+        NoteTrack t = Track(l1, l2);
+        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, 4.9));
+        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 5));    // the next line shows during the pause
+        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 30));
     }
 
     [Fact]
-    public void ActiveLine_ExtensionEndsWhenTheNextPhraseStarts()
+    public void ActiveLine_BreakJustBeforeTheNextLine_KeepsTheShortLineDuringThePause()
     {
-        LyricLine l1 = new(0, [new Note(NoteType.Normal, 0, 4, 0, "a")]);
-        LyricLine l2 = new(8, [new Note(NoteType.Normal, 8, 4, 0, "b")]);
-        NoteTrack t = new(0, [l1, l2]);
-
-        // gap = 4 beats → the whole gap of the 10 requested; the next phrase shows by its first note at the latest
-        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, 7.9, extendBeats: 10));
-        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 8.1, extendBeats: 10));
-    }
-
-    // Duets: a voice that is silent for a long stretch must not show its next phrase the whole time (in "Shallow" the
-    // second voice showed Lady Gaga's first phrase — same melody as Bradley Cooper's — while he sang).
-    private static NoteTrack TwoPhrases(out LyricLine l1, out LyricLine l2)
-    {
-        l1 = new(0, [new Note(NoteType.Normal, 0, 4, 0, "a")]);
-        l2 = new(100, [new Note(NoteType.Normal, 100, 4, 0, "b")]);
-        return new(0, [l1, l2]);
+        LyricLine l1 = new(0, [N(0)]), l2 = new(38, [N(40)]);
+        NoteTrack t = Track(l1, l2);
+        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, 20));   // sung at 0–4, still visible: the singer sees how it went
+        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, 37.9));
+        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 38));
     }
 
     [Fact]
-    public void ActiveLine_LeadIn_NextPhraseFarAway_ShowsNothing()
-        => Assert.Null(NoteLaneGeometry.ActiveLine(TwoPhrases(out _, out _), 30, leadInBeats: 20));
-
-    [Fact]
-    public void ActiveLine_LeadIn_NextPhraseClose_ShowsIt()
+    public void ActiveLine_LongPause_ShowsTheNextLineFromItsBreak()
     {
-        NoteTrack t = TwoPhrases(out _, out LyricLine l2);
-        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 85, leadInBeats: 20));
+        LyricLine l1 = new(0, [N(0)]), l2 = new(6, [N(400)]);
+        NoteTrack t = Track(l1, l2);
+        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 100));  // a long solo: the next line is visible all along
     }
 
     [Fact]
-    public void ActiveLine_LeadIn_BeforeTheFirstPhrase_ShowsNothingUntilClose()
+    public void ActiveLine_SeveralBreaksInARow_TheLastOneCounts()
     {
-        LyricLine late = new(200, [new Note(NoteType.Normal, 200, 4, 0, "x")]);
-        NoteTrack t = new(1, [late]);
-        Assert.Null(NoteLaneGeometry.ActiveLine(t, 0, leadInBeats: 20));
-        Assert.Same(late, NoteLaneGeometry.ActiveLine(t, 185, leadInBeats: 20));
+        // The parser keeps the last "- n" before a line; a line whose break was overwritten gets the later one.
+        LyricLine l1 = new(0, [N(0)]), l2 = new(30, [N(40)]);
+        NoteTrack t = Track(l1, l2);
+        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, 29));
+        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 30));
     }
 
     [Fact]
-    public void ActiveLine_LeadIn_DuringAPhrase_ShowsIt()
+    public void ActiveLine_BreakAfterTheNextLinesFirstNote_ShowsItAtItsFirstNoteAtTheLatest()
     {
-        NoteTrack t = TwoPhrases(out LyricLine l1, out _);
-        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, 2, leadInBeats: 20));
+        LyricLine l1 = new(0, [N(0)]), l2 = new(50, [N(40)]);
+        NoteTrack t = Track(l1, l2);
+        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, 39.9));
+        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 40));
     }
 
     [Fact]
-    public void ActiveLine_LeadIn_AfterTheLastPhrase_ShowsNothing()
-        => Assert.Null(NoteLaneGeometry.ActiveLine(TwoPhrases(out _, out _), 150, leadInBeats: 20));
+    public void ActiveLine_BreakBeforeTheOldLineEnds_WaitsUntilItIsSung()
+    {
+        LyricLine l1 = new(0, [N(0, 10)]), l2 = new(5, [N(40)]);
+        NoteTrack t = Track(l1, l2);
+        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, 9.9));
+        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 10));
+    }
+
+    [Fact]
+    public void ActiveLine_MicDelay_KeepsTheOldLineUntilTheMicCaughtUp_ButNotPastTheNextFirstNote()
+    {
+        LyricLine l1 = new(0, [N(0)]), l2 = new(5, [N(8)]);
+        NoteTrack t = Track(l1, l2);
+        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, 6, extendBeats: 3));   // break at 5, mic done at 4 + 3 = 7
+        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 7, extendBeats: 3));
+        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 8, extendBeats: 10));  // capped at the next first note
+    }
+
+    [Fact]
+    public void ActiveLine_BeforeTheFirstBreak_TheFirstLine_AfterTheLast_TheLastLine()
+    {
+        LyricLine l1 = new(0, [N(100)]), l2 = new(110, [N(120)]);
+        NoteTrack t = Track(l1, l2);
+        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, -50));
+        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, 0));
+        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 9999));
+    }
+
+    // Duets: the voices take turns, so a voice rests in between — its next line shows at most restBeats before its
+    // first note, a sung line at most restBeats after its last (still never before the mic caught up).
+    private const double Rest = 12;
+
+    [Fact]
+    public void Duet_NextLine_ShowsOnlyShortlyBeforeItsFirstNote_EvenWithAnEarlyBreak()
+    {
+        LyricLine l1 = new(0, [N(0)]), l2 = new(5, [N(100)]);
+        NoteTrack t = Track(l1, l2);
+        Assert.Null(NoteLaneGeometry.ActiveLine(t, 50, restBeats: Rest));
+        Assert.Null(NoteLaneGeometry.ActiveLine(t, 87.9, restBeats: Rest));
+        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 88, restBeats: Rest));
+    }
+
+    [Fact]
+    public void Duet_SungLine_StaysAtMostRestBeatsAfterItsLastNote_EvenWithALateBreak()
+    {
+        LyricLine l1 = new(0, [N(0)]), l2 = new(98, [N(100)]);
+        NoteTrack t = Track(l1, l2);
+        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, 15.9, restBeats: Rest));   // ends at 4, + 12
+        Assert.Null(NoteLaneGeometry.ActiveLine(t, 16, restBeats: Rest));
+    }
+
+    [Fact]
+    public void Duet_SungLine_EarlyBreak_StillStaysAfterItsLastNote()
+    {
+        LyricLine l1 = new(0, [N(0)]), l2 = new(5, [N(100)]);
+        NoteTrack t = Track(l1, l2);
+        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, 10, restBeats: Rest));
+    }
+
+    [Fact]
+    public void Duet_MicDelayLongerThanTheRest_KeepsTheLineUntilTheMicCaughtUp()
+    {
+        LyricLine l1 = new(0, [N(0)]), l2 = new(98, [N(100)]);
+        Assert.Same(l1, NoteLaneGeometry.ActiveLine(Track(l1, l2), 20, extendBeats: 20, restBeats: Rest));
+    }
+
+    [Fact]
+    public void Duet_BeforeTheVoicesFirstLine_Nothing_ThenItShows()
+    {
+        LyricLine l1 = new(0, [N(200)]);
+        NoteTrack t = Track(l1);
+        Assert.Null(NoteLaneGeometry.ActiveLine(t, 100, restBeats: Rest));
+        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, 190, restBeats: Rest));
+        Assert.Null(NoteLaneGeometry.ActiveLine(t, 300, restBeats: Rest));   // after the voice's last line
+    }
+
+    [Fact]
+    public void Duet_LinesThatFollowClosely_SwitchAtTheBreakAsInASolo()
+    {
+        LyricLine l1 = new(0, [N(0)]), l2 = new(6, [N(8)]);
+        NoteTrack t = Track(l1, l2);
+        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, 5, restBeats: Rest));
+        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 6, restBeats: Rest));
+    }
+
+    [Fact]
+    public void ActiveLine_EmptyTrack_IsNull() => Assert.Null(NoteLaneGeometry.ActiveLine(Track(), 10));
+
+    // Lead-in bar: our look (centred above the line, shrinking over the last 3 s — here 12 beats) before a line that
+    // follows a pause of more than 8 beats (UltraStar Deluxe's threshold), so it does not flash between lines that
+    // follow closely. The pause counts from the previous line's last note — where the break sits does not matter.
+    private const double Window = 12;
+
+    [Fact]
+    public void LeadIn_PauseOfExactly8Beats_NoBar() => Assert.Null(NoteLaneGeometry.LeadInRemaining(new LyricLine(10, [N(18)]), 12, Window, previousEndBeat: 10));
+
+    [Fact]
+    public void LeadIn_PauseOf9Beats_Bar() => Assert.Equal(9 / Window, NoteLaneGeometry.LeadInRemaining(new LyricLine(10, [N(19)]), 10, Window, previousEndBeat: 10));
+
+    [Fact]
+    public void LeadIn_LongPause_BreakRightBeforeTheLine_StillShows()
+        => Assert.Equal(0.5, NoteLaneGeometry.LeadInRemaining(new LyricLine(98, [N(100)]), 94, Window, previousEndBeat: 4));
+
+    [Fact]
+    public void LeadIn_ShrinksOverTheWindow()
+    {
+        LyricLine line = new(0, [N(100)]);
+        Assert.Null(NoteLaneGeometry.LeadInRemaining(line, 80, Window, previousEndBeat: 4));   // 20 beats to go: not yet
+        Assert.Equal(1, NoteLaneGeometry.LeadInRemaining(line, 88, Window, previousEndBeat: 4));
+        Assert.Equal(0.5, NoteLaneGeometry.LeadInRemaining(line, 94, Window, previousEndBeat: 4));
+    }
+
+    // Most files put the wait before the song into #GAP and the first note at beat 0: the song's first line always
+    // gets the bar (no previous line).
+    [Fact]
+    public void LeadIn_FirstNoteAtBeat0_StillShowsBeforeIt()
+        => Assert.Equal(0.5, NoteLaneGeometry.LeadInRemaining(new LyricLine(0, [N(0)]), -6, Window, previousEndBeat: null));
+
+    [Fact]
+    public void LeadIn_GoneAtTheFirstNote()
+    {
+        LyricLine line = new(0, [N(20)]);
+        Assert.Null(NoteLaneGeometry.LeadInRemaining(line, 20, Window, previousEndBeat: null));
+        Assert.Null(NoteLaneGeometry.LeadInRemaining(line, 25, Window, previousEndBeat: null));
+    }
 }

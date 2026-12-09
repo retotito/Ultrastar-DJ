@@ -103,7 +103,7 @@ Everything below exists in the prototype and must exist in v2 unless marked *(la
 - Background: video / YouTube / image / cover, priority in that order.
 - Countdown 3-2-1, then media starts and mics start.
 - Per assigned player: **note lane** — 16 pitch rows (12 for 3–4 players), note bars positioned by beat and pitch with octave wrapping, syllable text inside bars, styles for normal / golden / rap / freestyle, sung-fill that grows beat by beat in player colour (correct) or dimmed at the sung row (wrong), fully-correct note glow, PERFECT phrase flash, playhead line.
-- Lyrics bar at bottom: current phrase with per-syllable sweep, next phrase dimmed, 3-second lead-in bar.
+- Lyrics bar at bottom: current phrase with per-syllable sweep, next phrase dimmed, lead-in bar; lines switch at the line breaks (UltraStar Deluxe).
 - Song progress bar.
 - Live score per player; animated score screen with winner at the end (all players on all beamers).
 

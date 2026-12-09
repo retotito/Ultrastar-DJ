@@ -26,6 +26,7 @@
   "audio_input.not_calibrated_for": "Nieskalibrowany dla {0}",
   "audio_input.not_connected": "{0} — {1} (niepodłączony)",
   "audio_input.open_mic_live_meter": "Otwórz ten mikrofon: poziom i nuta na żywo",
+  "audio_input.opening_mic": "Otwieranie mikrofonu…",
   "audio_input.output_missing": "Nie znaleziono wyjścia gry — sprawdź Wyjście audio",
   "audio_input.refresh_device_list_stop": "Odśwież listę urządzeń (najpierw zatrzymaj testy mikrofonów; podłączenie wykrywa się samo)",
   "audio_input.right": "{0} — Prawy",
