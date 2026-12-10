@@ -822,19 +822,20 @@ public sealed class GameOverlayControl : Control
         {
             double size = mainSize * 0.75;
             double bottom = area.Bottom - AboveBar;
-            DrawLyrics(ctx, area, a, beat, bpm, rest, size, nextSize, ref _lyricsA, bottom - size * 2.7);
-            DrawLyrics(ctx, area, b, beat, bpm, rest, size, nextSize, ref _lyricsB, bottom - size * 1.35);
+            DrawLyrics(ctx, area, a, beat, bpm, rest, size, nextSize, ref _lyricsA, b.Track, bottom - size * 2.7);
+            DrawLyrics(ctx, area, b, beat, bpm, rest, size, nextSize, ref _lyricsB, a.Track, bottom - size * 1.35);
             return;
         }
 
         (NoteTrack Track, IBrush Sweep, double Extend) v = onB ? b : a;
-        DrawLyrics(ctx, area, v, beat, bpm, rest, mainSize, nextSize, ref _lyrics);
+        DrawLyrics(ctx, area, v, beat, bpm, rest, mainSize, nextSize, ref _lyrics, onB ? a.Track : b.Track);
     }
 
     // cache: the slot this line is cached in (single voice, or voice 1 / voice 2 of a duet). top: where the line goes —
     // null = the normal layout (line above its preview, anchored to the bar); set = a duet line, without preview.
+    // other: the duet's other voice (no preview of a line both will sing).
     private static void DrawLyrics(DrawingContext ctx, Rect area, (NoteTrack Track, IBrush Sweep, double Extend) voice, double beat, double bpm,
-        double? rest, double mainSize, double nextSize, ref LyricsCache? cache, double? top = null)
+        double? rest, double mainSize, double nextSize, ref LyricsCache? cache, NoteTrack? other = null, double? top = null)
     {
         (NoteTrack track, IBrush sweep, double extend) = voice;
         LyricLine? line = NoteLaneGeometry.ActiveLine(track, beat, extend, rest);
@@ -845,7 +846,7 @@ public sealed class GameOverlayControl : Control
 
         LyricsCache c = cache is { } cached && ReferenceEquals(cached.Line, line) && cached.Size == mainSize && ReferenceEquals(cached.Sweep, sweep)
             ? cached
-            : (cache = BuildLyrics(track, line, mainSize, nextSize, sweep, rest));
+            : (cache = BuildLyrics(track, line, mainSize, nextSize, sweep, rest, other));
 
         // Anchored to the bottom: the next phrase ends just above the progress bar, the current line above it.
         double y = top ?? area.Bottom - AboveBar - nextSize * 1.3 - mainSize * 1.35;
@@ -899,7 +900,7 @@ public sealed class GameOverlayControl : Control
         return null;
     }
 
-    private static LyricsCache BuildLyrics(NoteTrack track, LyricLine line, double mainSize, double nextSize, IBrush sweep, double? rest)
+    private static LyricsCache BuildLyrics(NoteTrack track, LyricLine line, double mainSize, double nextSize, IBrush sweep, double? rest, NoteTrack? other)
     {
         bool duet = rest is not null;
         // White and swept copy of every syllable, built once per line (never re-coloured while drawing). In a duet the
@@ -921,8 +922,8 @@ public sealed class GameOverlayControl : Control
         {
             if (ReferenceEquals(track.Lines[i], line))
             {
-                // In a duet only when the voice does not rest before it.
-                nextLine = NoteLaneGeometry.ShowsPreview(line, track.Lines[i + 1], rest) ? track.Lines[i + 1] : null;
+                // In a duet only when the voice does not rest before it and sings it alone.
+                nextLine = NoteLaneGeometry.ShowsPreview(line, track.Lines[i + 1], rest, other) ? track.Lines[i + 1] : null;
                 break;
             }
         }

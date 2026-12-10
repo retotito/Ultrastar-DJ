@@ -370,7 +370,8 @@ singers. A voice's line shows from 3 s before its first note (at its break, if l
 gone. Lines that follow closely switch at the break as in a solo. The lyrics strip: both voices on → two lines (voice
 1 above voice 2), one on → its line large with the preview, none → empty. The preview of a voice's next line only
 shows when the voice does not rest before it (gap ≤ 6 s, `NoteLaneGeometry.ShowsPreview`): Bradley's last line before
-Lady Gaga's solo previewed his line 30 s later. Solo songs have no rest (UltraStar Deluxe). The scorer is not affected — it judges every
+Lady Gaga's solo previewed his line 30 s later. Nor when the other voice is on at that line's first note — both sing
+then, the lyrics switch to two lines and the preview would vanish again right after it appeared. Solo songs have no rest (UltraStar Deluxe). The scorer is not affected — it judges every
 beat, shown or not. Each page turn logs "Page turn P1: … ms of the last note not shown" (Debug) for measuring.
 
 ### Note lane geometry (per phrase, recomputed only on phrase change)
