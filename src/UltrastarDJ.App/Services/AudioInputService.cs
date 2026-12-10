@@ -10,7 +10,7 @@ namespace UltrastarDJ.App.Services;
 
 /// <summary>
 /// Owns the audio backend, the mic engine and the monitor mixer. Two modes: <b>test</b> (players panel open,
-/// any subset of mics) and <b>game</b> (players assigned to open beamers, see <see cref="StartGameMics"/>).
+/// any subset of mics) and <b>game</b> (players assigned to open beamers, see <see cref="StartGameMicsAsync"/>).
 /// Also tracks which mics are plugged in (docs/03-game-engine.md "Mic plug / unplug"): the device list is re-read
 /// every few seconds while no stream is open (PortAudio cannot re-enumerate otherwise), and a stream that dies
 /// reports its device as lost. A player only has a mic while it is plugged in: an unplugged mic is unassigned

@@ -422,7 +422,9 @@ Current phrase large, next phrase smaller/dimmed; per-syllable **sweep** = horiz
 `(currentBeat − note.startBeat) / note.lengthBeats`; `white-space: pre` semantics (syllable spaces preserved). Duets
 (both voices on this display) split like UltraStar Deluxe: voice 1's lyrics on a strip at the top of the screen,
 voice 2's at the bottom, each with its line and the next, full size (empty while the voice rests, see "Active phrase"); the lanes sit between, voice 1's
-singer on top. One voice on this display → the normal strip at the bottom. In a duet each line's white (and the preview of the next line) has a tint
+singer on top. Each singer's name, score and mic meter sit inside their strip, next to their lane (voice 1's 10 px
+above the top strip's foot, voice 2's 10 px below the bottom strip's head), always visible. Elsewhere the label is at
+the lane's top left, also while the lane is empty. One voice on this display → the normal strip at the bottom. In a duet each line's white (and the preview of the next line) has a tint
 (50 %) of its singer's colour and sweeps in the full colour, the lead-in bar is in that colour too, so every line shows
 whose it is. Solo stays white (several players
 often sing the same line). **Lead-in bar**: blue, centred above the line,

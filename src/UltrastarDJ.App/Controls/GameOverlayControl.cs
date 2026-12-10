@@ -190,11 +190,9 @@ public sealed class GameOverlayControl : Control
                 {
                     ScenePlayer p = scene.Players[swap ? n - 1 - i : i];
                     Rect lane = new(lanesArea.X, lanesArea.Y + i * laneH, lanesArea.Width, laneH);
-                    DrawLane(ctx, lane.Deflate(new Thickness(24, 12)), scene, p, beat, pos, n);
+                    DrawLane(ctx, lane.Deflate(new Thickness(24, 12)), scene, p, beat, pos, n, label: !split);
                 }
             }
-
-            AdvanceMeterClock();
 
             double? rest = DuetRestBeats(scene.Session.Song);
             double bpm = scene.Session.Song.Bpm;
@@ -204,6 +202,15 @@ public sealed class GameOverlayControl : Control
                 ctx.FillRectangle(LyricsBackdrop, topArea);
                 DrawLyrics(ctx, topArea, _voices[0], beat, bpm, rest, mainSize, nextSize, ref _lyricsTop);
                 DrawLyrics(ctx, lyricsArea, _voices[1], beat, bpm, rest, mainSize, nextSize, ref _lyrics);
+                // Each singer's name, score and mic meter inside their lyrics strip, next to their lane — voice 1's at
+                // the foot of the top strip, voice 2's at the head of the bottom one; always there, also while resting.
+                if (n == 2)
+                {
+                    bool swap = VoiceIndex(scene, scene.Players[0]) > VoiceIndex(scene, scene.Players[1]);
+                    double labelSize = LabelSize((lanesArea.Height / n) - 24);
+                    DrawPlayerLabel(ctx, scene, scene.Players[swap ? 1 : 0], labelSize, 24, topArea.Bottom - LabelInset, above: true);
+                    DrawPlayerLabel(ctx, scene, scene.Players[swap ? 0 : 1], labelSize, 24, lyricsArea.Y + LabelInset, above: false);
+                }
             }
             else if (_voices.Count == 1)
             {
@@ -212,6 +219,8 @@ public sealed class GameOverlayControl : Control
 
             // Always the lead-in blue: the bar is the song's progress, not who sings (it changed colour with the voice).
             DrawTimes(ctx, lyricsArea, bar, scene, LeadIn, timeSize);
+            // After every mic meter (lanes and duet labels): each falls by the time since the last frame.
+            AdvanceMeterClock();
         }
     }
 
@@ -284,7 +293,9 @@ public sealed class GameOverlayControl : Control
 
     // ── Note lane ───────────────────────────────────────────────────────
 
-    private void DrawLane(DrawingContext ctx, Rect lane, GameScene scene, ScenePlayer player, double beat, double pos, int playersOnScreen)
+    // label: the player's name, score and mic meter at the lane's top left (always, also while the lane is empty); off
+    // when the duet layout puts them into the lyrics strips.
+    private void DrawLane(DrawingContext ctx, Rect lane, GameScene scene, ScenePlayer player, double beat, double pos, int playersOnScreen, bool label = true)
     {
         LaneState state = scene.Lanes[player.Id];
         bool plain = ReduceEffects;
@@ -295,6 +306,12 @@ public sealed class GameOverlayControl : Control
         double extend = MicExtendBeats(scene, player.Id, beat, pos);
         LyricLine? line = NoteLaneGeometry.ActiveLine(state.Track, beat, extend, DuetRestBeats(scene.Session.Song));
         LogPageTurn(scene, player.Id, line, sungBeat);
+        double labelSize = LabelSize(lane.Height);
+        if (label)
+        {
+            DrawPlayerLabel(ctx, scene, player, labelSize, lane.X, lane.Y - 4, above: false);
+        }
+
         if (line is null)
         {
             return;
@@ -309,20 +326,7 @@ public sealed class GameOverlayControl : Control
         BarLook look = NoteBarStyle == NoteBarStyle.Black ? BlackBars : WhiteBars;
         PlayerPaint paint = Paint(player.Color);
 
-        // Player label + score
         PlayerScorer scorer = scene.Session.Scorer(player.Id);
-        double labelSize = Math.Max(14, lane.Height * 0.06);
-        if (!_labels.TryGetValue(player.Id, out (int Score, double Size, FormattedText Text) lab) || lab.Score != scorer.Score || lab.Size != labelSize)
-        {
-            lab = (scorer.Score, labelSize, new FormattedText($"{player.Name}   {scorer.Score}", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Bold, labelSize, player.Brush));
-            _labels[player.Id] = lab;
-        }
-
-        // The mic meter first, then "Name   score": after the label it moved whenever the score got a digit wider.
-        FormattedText label = lab.Text;
-        double meterW = MicMeterWidth(labelSize);
-        DrawMicMeter(ctx, new Point(lane.X, lane.Y - 4 + label.Baseline), labelSize, player, scene.MicActivity(player.Id));
-        ctx.DrawText(label, new Point(lane.X + meterW + labelSize * 0.5, lane.Y - 4));
 
         // A stave, as in UltraStar Deluxe (a semitone = half a line spacing): a line through the middle of every second
         // semitone row, so notes sit alternately on a line and in the space between two — never "just above / below".
@@ -435,6 +439,30 @@ public sealed class GameOverlayControl : Control
     {
         double w = Math.Max(2, fontSize * 0.13);
         return MeterBars * w + (MeterBars - 1) * w * 0.7;
+    }
+
+    // How far a duet singer's label sits inside its lyrics strip.
+    private const double LabelInset = 10;
+
+    private static double LabelSize(double laneHeight) => Math.Max(14, laneHeight * 0.06);
+
+    /// <summary>
+    /// The mic meter, then "Name   score" (after the label the meter moved whenever the score got a digit wider), from
+    /// <paramref name="x"/>; its top at <paramref name="y"/>, or its bottom when <paramref name="above"/>.
+    /// </summary>
+    private void DrawPlayerLabel(DrawingContext ctx, GameScene scene, ScenePlayer player, double labelSize, double x, double y, bool above)
+    {
+        PlayerScorer scorer = scene.Session.Scorer(player.Id);
+        if (!_labels.TryGetValue(player.Id, out (int Score, double Size, FormattedText Text) lab) || lab.Score != scorer.Score || lab.Size != labelSize)
+        {
+            lab = (scorer.Score, labelSize, new FormattedText($"{player.Name}   {scorer.Score}", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Bold, labelSize, player.Brush));
+            _labels[player.Id] = lab;
+        }
+
+        FormattedText label = lab.Text;
+        double top = above ? y - label.Height : y;
+        DrawMicMeter(ctx, new Point(x, top + label.Baseline), labelSize, player, scene.MicActivity(player.Id));
+        ctx.DrawText(label, new Point(x + MicMeterWidth(labelSize) + labelSize * 0.5, top));
     }
 
     private void DrawMicMeter(DrawingContext ctx, Point baseline, double fontSize, ScenePlayer player, double activity)
