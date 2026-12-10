@@ -185,11 +185,14 @@ public sealed class GameOverlayControl : Control
             {
                 // Voice 1's singer on top, next to its lyrics.
                 bool swap = n == 2 && VoiceIndex(scene, scene.Players[0]) > VoiceIndex(scene, scene.Players[1]);
-                double laneH = lanesArea.Height / n;
+                // A lone singer's lane is no taller than one of two, centred: stretched over the whole height an octave
+                // jump sent the eyes across the screen; this way every screen has the same note spacing.
+                double laneH = lanesArea.Height / Math.Max(n, 2);
+                double laneTop = lanesArea.Y + (lanesArea.Height - laneH * n) / 2;
                 for (int i = 0; i < n; i++)
                 {
                     ScenePlayer p = scene.Players[swap ? n - 1 - i : i];
-                    Rect lane = new(lanesArea.X, lanesArea.Y + i * laneH, lanesArea.Width, laneH);
+                    Rect lane = new(lanesArea.X, laneTop + i * laneH, lanesArea.Width, laneH);
                     DrawLane(ctx, lane.Deflate(new Thickness(24, 12)), scene, p, beat, pos, n, label: !split);
                 }
             }

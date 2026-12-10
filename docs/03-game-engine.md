@@ -402,6 +402,9 @@ Styles: normal = white/black bar (setting), golden = gold with pulsing glow, rap
 freestyle = dashed border (rap magenta, freestyle teal); syllable text centred inside when `lengthBeats ≥ 2`. Bars have min height
 (readability floor) and rounded corners (8 px for ≤ 2 players, 4 px for 3–4).
 
+Lanes share the height above the lyrics; a lone singer's lane is no taller than one of two and sits centred (stretched
+over the whole screen an octave jump sent the eyes from top to bottom), so every screen has the same note spacing.
+
 ### Sung fill
 
 - Per note: fill grows **beat by beat** from the note's left edge as `PitchTick`s arrive (bridge gaps ≤ 2
