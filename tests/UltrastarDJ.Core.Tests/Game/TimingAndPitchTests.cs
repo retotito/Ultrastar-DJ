@@ -294,16 +294,6 @@ public class NoteLaneGeometryTests
         => Assert.True(NoteLaneGeometry.ShowsPreview(new LyricLine(0, [N(0)]), new LyricLine(5, [N(4 + 24)]), Rest));
 
     [Fact]
-    public void Preview_Duet_OtherVoiceSingsWithTheNextLine_NotShown()
-        => Assert.False(NoteLaneGeometry.ShowsPreview(new LyricLine(0, [N(0)]), new LyricLine(5, [N(20)]), Rest,
-            Track(new LyricLine(0, [N(18), N(22)]))));
-
-    [Fact]
-    public void Preview_Duet_OtherVoiceRestsAtTheNextLine_Shown()
-        => Assert.True(NoteLaneGeometry.ShowsPreview(new LyricLine(0, [N(0)]), new LyricLine(5, [N(20)]), Rest,
-            Track(new LyricLine(0, [N(100)]))));
-
-    [Fact]
     public void Preview_Solo_AlwaysShown()
         => Assert.True(NoteLaneGeometry.ShowsPreview(new LyricLine(0, [N(0)]), new LyricLine(5, [N(1000)]), restBeats: null));
 

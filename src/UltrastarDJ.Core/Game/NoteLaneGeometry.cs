@@ -104,14 +104,10 @@ public static class NoteLaneGeometry
     /// <summary>
     /// Whether the lyrics preview <paramref name="next"/> under <paramref name="line"/>. Solo (<paramref name="restBeats"/>
     /// null) always, as in UltraStar Deluxe; in a duet only when the voice does not rest in between (the gap at most
-    /// twice the rest) — a preview 30 s ahead, while the other voice sings alone, suggested the voice goes on — and
-    /// when <paramref name="otherVoice"/> is not on when <paramref name="next"/> starts: then both sing, the lyrics
-    /// switch to two lines and a preview would vanish again right after it appeared.
+    /// twice the rest) — a preview 30 s ahead, while the other voice sings alone, suggested the voice goes on.
     /// </summary>
-    public static bool ShowsPreview(LyricLine line, LyricLine next, double? restBeats, NoteTrack? otherVoice = null)
-        => restBeats is not { } rest
-           || (next.FirstNoteBeat - line.EndBeat <= 2 * rest
-               && (otherVoice is null || ActiveLine(otherVoice, next.FirstNoteBeat, 0, rest) is null));
+    public static bool ShowsPreview(LyricLine line, LyricLine next, double? restBeats)
+        => restBeats is not { } rest || next.FirstNoteBeat - line.EndBeat <= 2 * rest;
 
     /// <summary>When <paramref name="next"/> takes over from <paramref name="previous"/> (see <see cref="ActiveLine"/>).</summary>
     public static double SwitchBeat(LyricLine previous, LyricLine next, double extendBeats = 0)

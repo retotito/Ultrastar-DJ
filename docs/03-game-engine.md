@@ -364,14 +364,14 @@ from its break (no empty lane). Safety nets: a line never goes before its last n
 (a break set too early), and the next line shows by its first note at the latest (a break set after it). The lane and
 the lyrics switch together (`NoteLaneGeometry.ActiveLine`, tested).
 
-**Duets** add a rest: the voices take turns, and the waiting voice's next line showing 20 s ahead confused the
-singers. A voice's line shows from 3 s before its first note (at its break, if later) until 3 s after its last
-(at least until the mic caught up, at most until its break); in between that voice's lane is empty and its lyrics line
-gone. Lines that follow closely switch at the break as in a solo. The lyrics strip: both voices on → two lines (voice
-1 above voice 2), one on → its line large with the preview, none → empty. The preview of a voice's next line only
-shows when the voice does not rest before it (gap ≤ 6 s, `NoteLaneGeometry.ShowsPreview`): Bradley's last line before
-Lady Gaga's solo previewed his line 30 s later. Nor when the other voice is on at that line's first note — both sing
-then, the lyrics switch to two lines and the preview would vanish again right after it appeared. Solo songs have no rest (UltraStar Deluxe). The scorer is not affected — it judges every
+**Duets** add a rest: the voices take turns, and the waiting voice's next line showing 30 s ahead confused the
+singers. A voice's line shows from 4 s before its first note (at its break, if later) until 4 s after its last (at
+least until the mic caught up, at most until its break); in between that voice's lane and lyrics strip are empty.
+Lines that follow closely switch at the break as in a solo. The preview of a voice's next line only shows when the
+voice does not rest before it (gap ≤ 8 s, `NoteLaneGeometry.ShowsPreview`). Solo songs have no rest (UltraStar
+Deluxe). A shared
+lyrics strip switching between one large and two smaller lines was tried and dropped for the
+split layout ("Lyrics bar"). The scorer is not affected — it judges every
 beat, shown or not. Each page turn logs "Page turn P1: … ms of the last note not shown" (Debug) for measuring.
 
 ### Note lane geometry (per phrase, recomputed only on phrase change)
@@ -419,8 +419,10 @@ not animated independently. (The prototype used a CSS animation to escape JS jan
 ### Lyrics bar
 
 Current phrase large, next phrase smaller/dimmed; per-syllable **sweep** = horizontal gradient at
-`(currentBeat − note.startBeat) / note.lengthBeats`; `white-space: pre` semantics (syllable spaces preserved). Duets:
-the voices that are on (see "Active phrase"), voice 1 above voice 2; each line's white (and the preview of the next line) has a tint
+`(currentBeat − note.startBeat) / note.lengthBeats`; `white-space: pre` semantics (syllable spaces preserved). Duets
+(both voices on this display) split like UltraStar Deluxe: voice 1's lyrics on a strip at the top of the screen,
+voice 2's at the bottom, each with its line and the next, full size (empty while the voice rests, see "Active phrase"); the lanes sit between, voice 1's
+singer on top. One voice on this display → the normal strip at the bottom. In a duet each line's white (and the preview of the next line) has a tint
 (50 %) of its singer's colour and sweeps in the full colour, the lead-in bar is in that colour too, so every line shows
 whose it is. Solo stays white (several players
 often sing the same line). **Lead-in bar**: blue, centred above the line,
