@@ -21,6 +21,8 @@ public sealed class GameOverlayControl : Control
     public static readonly StyledProperty<bool> IsRunningProperty = AvaloniaProperty.Register<GameOverlayControl, bool>(nameof(IsRunning));
     public static readonly StyledProperty<bool> ShowPianoRollLinesProperty = AvaloniaProperty.Register<GameOverlayControl, bool>(nameof(ShowPianoRollLines), true);
     public static readonly StyledProperty<NoteBarStyle> NoteBarStyleProperty = AvaloniaProperty.Register<GameOverlayControl, NoteBarStyle>(nameof(NoteBarStyle));
+    /// <summary>Settings → Lyrics size: share of the screen height for the current line.</summary>
+    public static readonly StyledProperty<LyricsSize> LyricsSizeProperty = AvaloniaProperty.Register<GameOverlayControl, LyricsSize>(nameof(LyricsSize));
     /// <summary>Slow computers (Settings → Reduce effects): no glows, sparkles, star bursts or golden shimmer — hits still show by their border.</summary>
     public static readonly StyledProperty<bool> ReduceEffectsProperty = AvaloniaProperty.Register<GameOverlayControl, bool>(nameof(ReduceEffects));
 
@@ -76,7 +78,7 @@ public sealed class GameOverlayControl : Control
 
     static GameOverlayControl()
     {
-        AffectsRender<GameOverlayControl>(SceneProperty, ReduceEffectsProperty);
+        AffectsRender<GameOverlayControl>(SceneProperty, ReduceEffectsProperty, LyricsSizeProperty);
         IsRunningProperty.Changed.AddClassHandler<GameOverlayControl>((c, _) => c.UpdateTimer());
         SceneProperty.Changed.AddClassHandler<GameOverlayControl>((c, _) => { c._phraseCache.Clear(); c._shownLine.Clear(); c.UpdateTimer(); });
     }
@@ -90,6 +92,7 @@ public sealed class GameOverlayControl : Control
     public bool ShowPianoRollLines { get => GetValue(ShowPianoRollLinesProperty); set => SetValue(ShowPianoRollLinesProperty, value); }
     public NoteBarStyle NoteBarStyle { get => GetValue(NoteBarStyleProperty); set => SetValue(NoteBarStyleProperty, value); }
     public bool ReduceEffects { get => GetValue(ReduceEffectsProperty); set => SetValue(ReduceEffectsProperty, value); }
+    public LyricsSize LyricsSize { get => GetValue(LyricsSizeProperty); set => SetValue(LyricsSizeProperty, value); }
 
     private void RequestFrame()
         => TopLevel.GetTopLevel(this)?.RequestAnimationFrame(now =>
@@ -164,8 +167,10 @@ public sealed class GameOverlayControl : Control
         // to the bar) and the elapsed / remaining pills at its sides.
         // Font sizes follow the screen; the lyrics strip is exactly as high as its content (lead-in bar, current line,
         // next line, gap to the progress bar) so no empty band sits above the words.
-        double mainSize = Math.Clamp(bounds.Height * 0.058, 22, 46);
-        double nextSize = mainSize * 0.55;
+        // The current line a share of the screen height (Settings → Lyrics size; Normal = UltraStar Deluxe's 6 %), no
+        // cap — a fixed cap made it tiny on big screens; too-wide lines shrink to fit. The preview 70 % of it.
+        double mainSize = Math.Max(16, bounds.Height * LyricsHeightShare(LyricsSize));
+        double nextSize = mainSize * 0.7;
         double lyricsH = LeadInRoom + mainSize * 1.35 + nextSize * 1.3 + AboveBar;
         double timeSize = Math.Clamp(bounds.Height * 0.022, 13, 22);
         Rect bar = new(0, bounds.Height - ProgressBarH, bounds.Width, ProgressBarH);
@@ -830,7 +835,8 @@ public sealed class GameOverlayControl : Control
     // sweep: colour of the sung part of a syllable — the first player's, or the lead-in blue without players.
     // Texts of the current lyric line, built once per line and size — not per frame (each frame's garbage costs GC
     // pauses, and a GC pause stalls the audio callbacks on the same CoreAudio thread → crackling).
-    private sealed record LyricsCache(LyricLine Line, double Size, IBrush Sweep, FormattedText[] Parts, FormattedText[] Swept, double Total, FormattedText? Next);
+    // Size / Width: what it was built for (the cache key); FitSize: the font size the line got (smaller when it did not fit).
+    private sealed record LyricsCache(LyricLine Line, double Size, double Width, IBrush Sweep, FormattedText[] Parts, FormattedText[] Swept, double Total, double FitSize, FormattedText? Next);
     private LyricsCache? _lyrics;
     private LyricsCache? _lyricsTop;
 
@@ -887,12 +893,14 @@ public sealed class GameOverlayControl : Control
             return;
         }
 
-        LyricsCache c = cache is { } cached && ReferenceEquals(cached.Line, line) && cached.Size == mainSize && ReferenceEquals(cached.Sweep, sweep)
+        LyricsCache c = cache is { } cached && ReferenceEquals(cached.Line, line) && cached.Size == mainSize && cached.Width == area.Width && ReferenceEquals(cached.Sweep, sweep)
             ? cached
-            : (cache = BuildLyrics(track, line, mainSize, nextSize, sweep, rest));
+            : (cache = BuildLyrics(track, line, mainSize, nextSize, sweep, rest, area.Width));
 
         // Anchored to the strip's foot: the next phrase ends just above it, the current line above that.
         double y = area.Bottom - AboveBar - nextSize * 1.3 - mainSize * 1.35;
+        // A shrunk line stays vertically centred in its slot.
+        double lineY = y + (mainSize - c.FitSize) * 0.6;
 
         // Current phrase centred, each syllable swept by its beat progress.
         double x = area.X + (area.Width - c.Total) / 2;
@@ -900,13 +908,13 @@ public sealed class GameOverlayControl : Control
         {
             Note n = line.Notes[i];
             FormattedText ft = c.Parts[i];
-            ctx.DrawText(ft, new Point(x, y));
+            ctx.DrawText(ft, new Point(x, lineY));
             double progress = Math.Clamp((beat - n.StartBeat) / Math.Max(1, n.LengthBeats), 0, 1);
             if (progress > 0)
             {
-                using (ctx.PushClip(new Rect(x, y, ft.WidthIncludingTrailingWhitespace * progress, ft.Height)))
+                using (ctx.PushClip(new Rect(x, lineY, ft.WidthIncludingTrailingWhitespace * progress, ft.Height)))
                 {
-                    ctx.DrawText(c.Swept[i], new Point(x, y));
+                    ctx.DrawText(c.Swept[i], new Point(x, lineY));
                 }
             }
 
@@ -943,7 +951,23 @@ public sealed class GameOverlayControl : Control
         return null;
     }
 
-    private static LyricsCache BuildLyrics(NoteTrack track, LyricLine line, double mainSize, double nextSize, IBrush sweep, double? rest)
+    private static double LyricsHeightShare(LyricsSize size) => size switch
+    {
+        LyricsSize.Small => 0.045,
+        LyricsSize.Large => 0.075,
+        LyricsSize.ExtraLarge => 0.09,
+        _ => 0.06,
+    };
+
+    // Free room at each side of a lyrics line; the preview keeps the time pills' corners free (they sit beside it).
+    private const double LyricsMargin = 24;
+    private const double PreviewWidthShare = 0.7;
+
+    /// <summary>
+    /// The line's texts. A line wider than the strip gets a smaller font until it fits, as in UltraStar Deluxe (no
+    /// scrolling: the singer must see the whole line ahead) — so a bigger font or a narrow window never cuts it off.
+    /// </summary>
+    private static LyricsCache BuildLyrics(NoteTrack track, LyricLine line, double mainSize, double nextSize, IBrush sweep, double? rest, double width)
     {
         bool duet = rest is not null;
         // White and swept copy of every syllable, built once per line (never re-coloured while drawing). In a duet the
@@ -952,12 +976,14 @@ public sealed class GameOverlayControl : Control
         IBrush text = duet ? Tinted(sweep) : LyricsText;
         FormattedText[] parts = new FormattedText[line.Notes.Count];
         FormattedText[] swept = new FormattedText[line.Notes.Count];
-        double total = 0;
-        for (int i = 0; i < parts.Length; i++)
+        double maxWidth = Math.Max(1, width - 2 * LyricsMargin);
+        double size = mainSize;
+        double total = BuildParts(line, size, text, sweep, parts, swept);
+        if (total > maxWidth)
         {
-            parts[i] = new FormattedText(line.Notes[i].Syllable, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Bold, mainSize, text);
-            swept[i] = new FormattedText(line.Notes[i].Syllable, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Bold, mainSize, sweep);
-            total += parts[i].WidthIncludingTrailingWhitespace;
+            // Text width grows with the font size; a hair less so rounding never leaves it a pixel too wide.
+            size = mainSize * maxWidth / total * 0.99;
+            total = BuildParts(line, size, text, sweep, parts, swept);
         }
 
         LyricLine? nextLine = null;
@@ -971,10 +997,34 @@ public sealed class GameOverlayControl : Control
             }
         }
 
-        FormattedText? next = nextLine is null
-            ? null
-            : new FormattedText(string.Concat(nextLine.Notes.Select(n => n.Syllable)), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Regular, nextSize, duet ? text : LyricsNext);
-        return new LyricsCache(line, mainSize, sweep, parts, swept, total, next);
+        FormattedText? next = null;
+        if (nextLine is not null)
+        {
+            string preview = string.Concat(nextLine.Notes.Select(n => n.Syllable));
+            IBrush previewBrush = duet ? text : LyricsNext;
+            next = new FormattedText(preview, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Regular, nextSize, previewBrush);
+            double previewMax = width * PreviewWidthShare;
+            if (next.Width > previewMax)
+            {
+                next = new FormattedText(preview, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Regular, nextSize * previewMax / next.Width * 0.99, previewBrush);
+            }
+        }
+
+        return new LyricsCache(line, mainSize, width, sweep, parts, swept, total, size, next);
+    }
+
+    /// <summary>Every syllable in white and swept colour at <paramref name="size"/>; returns the line's width.</summary>
+    private static double BuildParts(LyricLine line, double size, IBrush text, IBrush sweep, FormattedText[] parts, FormattedText[] swept)
+    {
+        double total = 0;
+        for (int i = 0; i < parts.Length; i++)
+        {
+            parts[i] = new FormattedText(line.Notes[i].Syllable, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Bold, size, text);
+            swept[i] = new FormattedText(line.Notes[i].Syllable, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Bold, size, sweep);
+            total += parts[i].WidthIncludingTrailingWhitespace;
+        }
+
+        return total;
     }
 
     // How much of the singer's colour goes into a duet line's white.

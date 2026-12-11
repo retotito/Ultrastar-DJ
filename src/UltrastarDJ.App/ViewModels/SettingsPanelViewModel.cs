@@ -63,6 +63,7 @@ public sealed partial class SettingsPanelViewModel : ViewModelBase
     [ObservableProperty] private string _theme = LightName;
     [ObservableProperty] private bool _showTooltips;
     [ObservableProperty] private NoteBarStyle _noteBarStyle;
+    [ObservableProperty] private LyricsSize _lyricsSize;
     [ObservableProperty] private bool _showGridLines;
     [ObservableProperty] private bool _reduceEffects;
     [ObservableProperty] private Difficulty _difficulty;
@@ -102,6 +103,7 @@ public sealed partial class SettingsPanelViewModel : ViewModelBase
         Theme = settings.LightTheme ? LightName : DarkName;
         ShowTooltips = settings.ShowTooltips;
         NoteBarStyle = settings.NoteBarStyle;
+        LyricsSize = settings.LyricsSize;
         ShowGridLines = settings.ShowGridLines;
         ReduceEffects = settings.ReduceEffects;
         Difficulty = settings.Difficulty;
@@ -263,6 +265,15 @@ public sealed partial class SettingsPanelViewModel : ViewModelBase
     };
 
     public IReadOnlyList<NoteBarStyle> NoteBarStyles { get; } = [NoteBarStyle.White, NoteBarStyle.Black];
+    public IReadOnlyList<LyricsSize> LyricsSizes { get; } = [LyricsSize.Small, LyricsSize.Normal, LyricsSize.Large, LyricsSize.ExtraLarge];
+
+    partial void OnLyricsSizeChanged(LyricsSize value)
+    {
+        if (!_loading)
+        {
+            _settings.SetLyricsSize(value);
+        }
+    }
 
     partial void OnShowGridLinesChanged(bool value)
     {

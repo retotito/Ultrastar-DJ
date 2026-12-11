@@ -41,6 +41,8 @@ public sealed partial class BeamerViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private int _countdownValue;
     /// <summary>Settings → Note bar style, applied live.</summary>
     [ObservableProperty] private NoteBarStyle _noteBarStyle;
+    /// <summary>Settings → Lyrics size, applied live.</summary>
+    [ObservableProperty] private LyricsSize _lyricsSize;
     [ObservableProperty] private bool _reduceEffects;
     /// <summary>Settings → Grid lines, applied live.</summary>
     [ObservableProperty] private bool _showGridLines = true;
@@ -62,6 +64,7 @@ public sealed partial class BeamerViewModel : ViewModelBase, IDisposable
         syncTest.Changed += OnSyncTestChanged;
         _settings = settings;
         _noteBarStyle = settings.NoteBarStyle;
+        _lyricsSize = settings.LyricsSize;
         _showGridLines = settings.ShowGridLines;
         _reduceEffects = settings.ReduceEffects;
         settings.Changed += OnSettingsChanged;
@@ -88,6 +91,7 @@ public sealed partial class BeamerViewModel : ViewModelBase, IDisposable
     private void OnSettingsChanged() => Dispatcher.UIThread.Post(() =>
     {
         NoteBarStyle = _settings.NoteBarStyle;
+        LyricsSize = _settings.LyricsSize;
         ShowGridLines = _settings.ShowGridLines;
         ReduceEffects = _settings.ReduceEffects;
     });

@@ -63,6 +63,15 @@
             </ComboBox.ItemTemplate>
           </ComboBox>
         <TextBlock Classes="muted" FontSize="{StaticResource TextXs}" Text="{l:T settings.background_note_bars_displays}" TextWrapping="Wrap" />
+        <TextBlock Text="{l:T settings.lyrics_size}" Margin="0,8,0,0" />
+        <ComboBox ItemsSource="{Binding LyricsSizes}" SelectedItem="{Binding LyricsSize}" HorizontalAlignment="Stretch">
+          <ComboBox.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{l:TOf ., Prefix=lyrics_size.}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Classes="muted" FontSize="{StaticResource TextXs}" Text="{l:T settings.lyrics_size_hint}" TextWrapping="Wrap" />
         <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
           <StackPanel>
             <TextBlock Text="{l:T settings.grid_lines}" />

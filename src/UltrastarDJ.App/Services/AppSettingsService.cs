@@ -29,6 +29,8 @@ public sealed class AppSettingsService
     public bool LightTheme => _doc.LightTheme;
     public bool ShowTooltips => !_doc.HideTooltips;
     public NoteBarStyle NoteBarStyle => _doc.NoteBarStyle;
+    /// <summary>Displays: size of the lyrics (applied live).</summary>
+    public LyricsSize LyricsSize => _doc.LyricsSize;
     public Difficulty Difficulty => _doc.Difficulty;
     /// <summary>Positive = lyrics/notes appear later relative to the audio.</summary>
     public double LyricsOffsetMs => _doc.LyricsOffsetMs;
@@ -72,6 +74,7 @@ public sealed class AppSettingsService
     public void SetLightTheme(bool light) => Update(_doc with { LightTheme = light });
     public void SetShowTooltips(bool show) => Update(_doc with { HideTooltips = !show });
     public void SetNoteBarStyle(NoteBarStyle style) => Update(_doc with { NoteBarStyle = style });
+    public void SetLyricsSize(LyricsSize size) => Update(_doc with { LyricsSize = size });
     /// <summary>Beamer: the stave lines behind the note bars.</summary>
     public bool ShowGridLines => !_doc.HideGridLines;
     public void SetShowGridLines(bool show) => Update(_doc with { HideGridLines = !show });
@@ -109,6 +112,7 @@ public sealed class AppSettingsService
         /// <summary>Stored inverted so settings files written before this option keep tooltips on.</summary>
         public bool HideTooltips { get; init; }
         public NoteBarStyle NoteBarStyle { get; init; }
+        public LyricsSize LyricsSize { get; init; }
         /// <summary>Stored inverted so settings files from before the switch keep the lines.</summary>
         public bool HideGridLines { get; init; }
         public bool ReduceEffects { get; init; }

@@ -54,7 +54,7 @@
                HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsCountdown}" />
 
     <!-- Game -->
-    <c:GameOverlayControl Scene="{Binding Scene}" IsRunning="{Binding IsGame}" IsVisible="{Binding IsGame}" NoteBarStyle="{Binding NoteBarStyle}" ShowPianoRollLines="{Binding ShowGridLines}" ReduceEffects="{Binding ReduceEffects}" />
+    <c:GameOverlayControl Scene="{Binding Scene}" IsRunning="{Binding IsGame}" IsVisible="{Binding IsGame}" NoteBarStyle="{Binding NoteBarStyle}" LyricsSize="{Binding LyricsSize}" ShowPianoRollLines="{Binding ShowGridLines}" ReduceEffects="{Binding ReduceEffects}" />
     <Border IsVisible="{Binding IsPaused}" Background="#88000000">
       <TextBlock Classes="beamer" Text="{l:T display.paused}" FontSize="96" FontWeight="{StaticResource WeightBold}" HorizontalAlignment="Center" VerticalAlignment="Center" />
     </Border>

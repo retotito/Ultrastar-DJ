@@ -979,6 +979,9 @@ could not see how the notes went; moving a break had no effect. UltraStar Deluxe
       in between (≤ 8 s); shared two-line strip removed
 - [x] Duet on one display: player name, score and mic meter inside their lyrics strip, always visible
 - [x] A lone singer's lane no taller than one of two, centred (notes jumped across the whole screen)
+- [x] A lyrics line too wide for the screen shrinks until it fits (UltraStar Deluxe; no scrolling); the preview too
+- [x] Settings → Lyrics size (Small / Normal / Large / Extra large = 4.5 / 6 / 7.5 / 9 % of the screen height), live;
+      no 46 px cap; preview 70 % of the line (was 55 %)
 - [x] Progress bar always blue (it changed colour with the singing voice); duet lyrics lightly tinted in the
       singer's colour (50 %; 25 % was not visible), the next-line preview too, the lead-in bar in that colour;
       solo stays white / grey / blue

@@ -421,8 +421,12 @@ not animated independently. (The prototype used a CSS animation to escape JS jan
 
 ### Lyrics bar
 
-Current phrase large, next phrase smaller/dimmed; per-syllable **sweep** = horizontal gradient at
-`(currentBeat − note.startBeat) / note.lengthBeats`; `white-space: pre` semantics (syllable spaces preserved). Duets
+Current phrase large, next phrase 70 % of it, dimmed. Settings → **Lyrics size** (live, all displays): the current
+line is a share of the screen height — Small 4.5 %, Normal 6 % (UltraStar Deluxe, default), Large 7.5 %, Extra large
+9 % — with no pixel cap (a 46 px cap made it tiny on big screens); a taller strip leaves the lanes less room; per-syllable **sweep** = horizontal gradient at
+`(currentBeat − note.startBeat) / note.lengthBeats`; `white-space: pre` semantics (syllable spaces preserved). A line wider than the strip (24 px free at each side)
+gets a smaller font until it fits, as in UltraStar Deluxe — no scrolling, the singer must see the whole line ahead; the
+preview shrinks the same way to 70 % of the width (the time pills sit beside it). Duets
 (both voices on this display) split like UltraStar Deluxe: voice 1's lyrics on a strip at the top of the screen,
 voice 2's at the bottom, each with its line and the next, full size (empty while the voice rests, see "Active phrase"); the lanes sit between, voice 1's
 singer on top. Each singer's name, score and mic meter sit inside their strip, next to their lane (voice 1's 10 px
