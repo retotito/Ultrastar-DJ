@@ -31,14 +31,25 @@ else {
   Write-Host "✓ yt-dlp $(& $ytdlp --version)"
 }
 
-# ── ffmpeg (gyan.dev essentials build) ─────────────────────────────────────
+# ── ffmpeg (gyan.dev essentials build, GitHub mirror as fallback) ─────────────────────────────────────
 $ffmpeg = Join-Path $Dest 'ffmpeg.exe'
 if (Test-Path $ffmpeg) { Write-Host "✓ ffmpeg present" }
 else {
   Write-Host "→ downloading ffmpeg…"
   $tmp = Join-Path ([IO.Path]::GetTempPath()) "ffmpeg-$(Get-Random)"
   New-Item -ItemType Directory -Force -Path $tmp | Out-Null
-  Invoke-WebRequest 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip' -OutFile "$tmp\ffmpeg.zip"
+  try {
+    Invoke-WebRequest 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip' -OutFile "$tmp\ffmpeg.zip"
+  }
+  catch {
+    # gyan.dev was down for hours and blocked a release; GyanD publishes the same essentials build on GitHub.
+    Write-Host "  gyan.dev unavailable ($($_.Exception.Message)) - using the GitHub mirror"
+    $headers = @{}
+    if ($env:GITHUB_TOKEN) { $headers['Authorization'] = "Bearer $env:GITHUB_TOKEN" }
+    $release = Invoke-RestMethod 'https://api.github.com/repos/GyanD/codexffmpeg/releases/latest' -Headers $headers
+    $asset = $release.assets | Where-Object { $_.name -like '*essentials_build.zip' } | Select-Object -First 1
+    Invoke-WebRequest $asset.browser_download_url -OutFile "$tmp\ffmpeg.zip"
+  }
   Expand-Archive "$tmp\ffmpeg.zip" -DestinationPath $tmp
   Copy-Item (Get-ChildItem "$tmp" -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName $ffmpeg
   Remove-Item $tmp -Recurse -Force
