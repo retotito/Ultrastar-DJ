@@ -1,5 +1,5 @@
-- Duets now look like UltraStar Deluxe when both singers share a screen: voice 1's lyrics at the top, voice 2's at the bottom, full size, with each singer's name, score and mic meter inside their lyrics bar. A voice's lyrics only appear shortly before it sings.
-- Lyrics now switch at the song's line breaks, like UltraStar Deluxe: a short line in a fast song stays on screen long enough to see how you sang it.
+- New duet look when both singers share a screen: voice 1's lyrics at the top of the screen, voice 2's at the bottom, both at full size and the notes in between, with each singer's name, score and mic meter inside their lyrics bar. A voice's lyrics only appear shortly before it sings.
+- Lyrics now switch at the song's line breaks: a short line in a fast song stays on screen long enough to see how you sang it.
 - New setting: Lyrics size (Small, Normal, Large, Extra large). Normal is bigger than before and grows with the screen, so lyrics are readable on large beamers. Lines too long for the screen get smaller instead of being cut off.
 - A single singer's notes no longer stretch over the whole screen, so big jumps are easier to follow.
 - Fixed: the countdown could stall and the mic stay silent when a mic was slow to start.
