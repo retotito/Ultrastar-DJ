@@ -57,12 +57,10 @@ public sealed class GameOverlayControl : Control
     // Rap and freestyle take hues no player has (players: blue, red, green, yellow; golden: gold).
     private static readonly Color Magenta = Color.FromRgb(0xE0, 0x40, 0xFB);
     private static readonly Color Teal = Color.FromRgb(0x2D, 0xD4, 0xBF);
-    private static readonly IBrush RapBarBg = new SolidColorBrush(Magenta, 0.12);
-    private static readonly Pen RapDashPen = new(new SolidColorBrush(Magenta, 0.85), 2) { DashStyle = DashStyle.Dash };
-    private static readonly IBrush FreestyleBarBg = new SolidColorBrush(Teal, 0.12);
-    private static readonly Pen FreestyleDashPen = new(new SolidColorBrush(Teal, 0.85), 2) { DashStyle = DashStyle.Dash };
-    // A dark line under the dashes keeps them readable on bright video (like an outline on subtitles).
-    private static readonly Pen DashUnderlay = new(new SolidColorBrush(Colors.Black, 0.4), 3);
+    private static readonly LitLook RapLook = new(Magenta);
+    // Golden rap: rap's magenta inside and fill, golden's border and glow — "rap" and "double points" at a glance.
+    private static readonly LitLook GoldenRapLook = new(Magenta, Gold);
+    private static readonly LitLook FreestyleLook = new(Teal);
     private static readonly IBrush BadgeBg = new SolidColorBrush(Colors.Black, 0.6);
     private static readonly IBrush RapBadge = new SolidColorBrush(Magenta);
     private static readonly IBrush FreestyleBadge = new SolidColorBrush(Teal);
@@ -593,49 +591,23 @@ public sealed class GameOverlayControl : Control
                 break;
 
             case NoteType.Rap or NoteType.RapGolden:
-                // Rap: dashed magenta; once hit, solid — its glow flares and settles like the correct pulse (it used to
-                // start at full glow, which read as a jump next to the other notes' smooth flare).
+                // Rap: lit by a hit (any voice in the note counts).
                 if (scorer.CorrectBeats(note) > 0)
                 {
-                    state.RapHitAt.TryAdd(note.StartBeat, pos);
+                    state.LitAt.TryAdd(note.StartBeat, pos);
                 }
 
-                if (state.RapHitAt.TryGetValue(note.StartBeat, out double hit))
-                {
-                    double k = Math.Clamp((pos - hit) / PulseSec, 0, 1);
-                    if (k >= 1)
-                    {
-                        ctx.DrawRectangle(RapBarBg, SettledRap, rr, Halo(SettledRapGlow, plain));
-                    }
-                    else
-                    {
-                        (double border, double glow, double blur) = k < 0.4
-                            ? (Lerp(0.5, 1, k / 0.4), Lerp(0, 0.85, k / 0.4), Lerp(0, 18, k / 0.4))
-                            : (Lerp(1, 0.8, (k - 0.4) / 0.6), Lerp(0.85, 0.35, (k - 0.4) / 0.6), Lerp(18, 6, (k - 0.4) / 0.6));
-                        ctx.DrawRectangle(RapBarBg, new Pen(new SolidColorBrush(Magenta, border), 2), rr, plain ? default : GlowOf(Magenta, glow, blur));
-                    }
-                }
-                else
-                {
-                    ctx.DrawRectangle(RapBarBg, DashUnderlay, rr);
-                    ctx.DrawRectangle(null, RapDashPen, rr);
-                }
-
+                DrawLit(ctx, rr, note.Type == NoteType.RapGolden ? GoldenRapLook : RapLook, note, state, pos, plain);
                 break;
 
             case NoteType.Freestyle:
-                // Freestyle: dashed teal; once the player is heard on it, a solid border in their colour with a glow.
-                // Not scored — the voice alone lights it, like a rap hit.
+                // Freestyle: not scored — the player's voice alone lights it, like a rap hit.
                 if (Heard(note, state))
                 {
-                    ctx.DrawRectangle(FreestyleBarBg, paint.FreestyleLit, rr, Halo(paint.FreestyleGlow, plain));
-                }
-                else
-                {
-                    ctx.DrawRectangle(FreestyleBarBg, DashUnderlay, rr);
-                    ctx.DrawRectangle(null, FreestyleDashPen, rr);
+                    state.LitAt.TryAdd(note.StartBeat, pos);
                 }
 
+                DrawLit(ctx, rr, FreestyleLook, note, state, pos, plain);
                 break;
 
             default:
@@ -679,6 +651,50 @@ public sealed class GameOverlayControl : Control
         ctx.DrawText(text, at);
     }
 
+    /// <summary>
+    /// Rap and freestyle: like golden in their own hue (tint, solid border, soft glow), without the shimmer — a dashed
+    /// border on a faint tint was hard to see. Lit (<see cref="LaneState.LitAt"/>), the whole bar fills (ease-out) while
+    /// the glow flares and settles like the correct pulse: they have no sung fill to follow the voice.
+    /// </summary>
+    private static void DrawLit(DrawingContext ctx, RoundedRect rr, LitLook look, Note note, LaneState state, double pos, bool plain)
+    {
+        if (!state.LitAt.TryGetValue(note.StartBeat, out double litAt))
+        {
+            ctx.DrawRectangle(look.Background, look.Border, rr, Halo(look.Glow, plain));
+            return;
+        }
+
+        ctx.DrawRectangle(look.Background, null, rr);
+        double k = Math.Clamp((pos - litAt) / PulseSec, 0, 1);
+        if (k >= 1)
+        {
+            ctx.DrawRectangle(look.Fill, look.SettledBorder, rr, Halo(look.SettledGlow, plain));
+            return;
+        }
+
+        (double border, double glow, double blur) = k < 0.4
+            ? (Lerp(0.5, 1, k / 0.4), Lerp(0, 0.85, k / 0.4), Lerp(0, 18, k / 0.4))
+            : (Lerp(1, 0.8, (k - 0.4) / 0.6), Lerp(0.85, 0.35, (k - 0.4) / 0.6), Lerp(18, 6, (k - 0.4) / 0.6));
+        double fill = LitLook.FillOpacity * (1 - (1 - k) * (1 - k));
+        ctx.DrawRectangle(new SolidColorBrush(look.Color, fill), new Pen(new SolidColorBrush(look.Edge, border), 2), rr,
+            plain ? default : GlowOf(look.Edge, glow, blur));
+    }
+
+    /// <summary>Inside and fill in <paramref name="c"/>; border and glow in <paramref name="edge"/> (default: the same).</summary>
+    private sealed class LitLook(Color c, Color? edge = null)
+    {
+        // A little below the sung fill (0.85): the whole bar lights at once, and the syllable inside stays readable.
+        public const double FillOpacity = 0.7;
+        public Color Color { get; } = c;
+        public Color Edge { get; } = edge ?? c;
+        public IBrush Background { get; } = new SolidColorBrush(c, 0.2);
+        public Pen Border { get; } = new(new SolidColorBrush(edge ?? c, 0.85), 2);
+        public BoxShadows Glow { get; } = GlowOf(edge ?? c, 0.45, 8);
+        public IBrush Fill { get; } = new SolidColorBrush(c, FillOpacity);
+        public Pen SettledBorder { get; } = new(new SolidColorBrush(edge ?? c, 0.8), 2);
+        public BoxShadows SettledGlow { get; } = GlowOf(edge ?? c, 0.35, 6);
+    }
+
     /// <summary>"R" (rap), "★" (golden rap), "F" (freestyle) above the bar's right end.</summary>
     private static readonly Dictionary<(string, IBrush), FormattedText> Badges = [];
 
@@ -686,9 +702,9 @@ public sealed class GameOverlayControl : Control
     {
         (string? mark, IBrush? brush) = note.Type switch
         {
-            NoteType.Rap => ("R", state.RapHitAt.ContainsKey(note.StartBeat) ? Brushes.White : RapBadge),
-            NoteType.RapGolden => ("★", state.RapHitAt.ContainsKey(note.StartBeat) ? Brushes.White : RapBadge),
-            NoteType.Freestyle => ("F", FreestyleBadge),
+            NoteType.Rap => ("R", state.LitAt.ContainsKey(note.StartBeat) ? Brushes.White : RapBadge),
+            NoteType.RapGolden => ("★", state.LitAt.ContainsKey(note.StartBeat) ? Brushes.White : RapBadge),
+            NoteType.Freestyle => ("F", state.LitAt.ContainsKey(note.StartBeat) ? Brushes.White : FreestyleBadge),
             _ => (null, null),
         };
         if (mark is null)
@@ -736,8 +752,6 @@ public sealed class GameOverlayControl : Control
         public Pen BorderOnWhite { get; } = new(new SolidColorBrush(Mix(c, WhiteBars.Border, 0.55)), 2);
         public Pen BorderOnBlack { get; } = new(new SolidColorBrush(Mix(c, BlackBars.Border, 0.55)), 2);
         public BoxShadows Glow { get; } = GlowOf(c, 0.3, 7);
-        public Pen FreestyleLit { get; } = new(new SolidColorBrush(Mix(c, Colors.White, 0.9)), 2);
-        public BoxShadows FreestyleGlow { get; } = GlowOf(c, 0.5, 16);
         public IBrush TextGlow { get; } = new SolidColorBrush(c, 0.35);
         public IBrush StarHalo { get; } = new SolidColorBrush(c, 0.85);
     }
@@ -749,13 +763,11 @@ public sealed class GameOverlayControl : Control
 
     private PlayerPaint Paint(Color c) => _paint.TryGetValue(c, out PlayerPaint? p) ? p : _paint[c] = new PlayerPaint(c);
 
-    // The settled state of the correct pulse and the rap glow (t ≥ 1) is constant: drawn with fixed objects.
+    // The settled state of the correct pulse (t ≥ 1) is constant: drawn with fixed objects.
     private static readonly Pen SettledWhite = new(new SolidColorBrush(Colors.White, 0.7), 2);
     private static readonly BoxShadows SettledWhiteGlow = GlowOf(Colors.White, 0.25, 6);
     private static readonly Pen SettledGold = new(new SolidColorBrush(Color.FromRgb(255, 215, 0), 0.9), 2);
     private static readonly BoxShadows SettledGoldGlow = GlowOf(Color.FromRgb(255, 215, 0), 0.4, 8);
-    private static readonly Pen SettledRap = new(new SolidColorBrush(Magenta, 0.8), 2);
-    private static readonly BoxShadows SettledRapGlow = GlowOf(Magenta, 0.35, 6);
     private static readonly BoxShadows GoldGlow = GlowOf(Gold, 0.45, 8);
 
     private static Rect BoxRect(NoteBox box, Rect lane, double rowH, double barH)

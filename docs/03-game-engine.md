@@ -193,10 +193,11 @@ sparkles, no 100 % star burst, no golden shimmer, no star shower on the score sc
 stay. Never switched on by itself: each display reports the time between its frames (`Game.FrameMonitor`); after a
 song in which at least one frame in twenty took over 50 ms (at least 300 frames drawn), the DJ window shows once per
 run a 10 s hint "The displays stuttered during this song" with **Open Settings** and **Ignore**. Every song logs its
-frame counts. Golden: gold tint + border, glow, shimmer (1.4 s). Rap and freestyle use hues no player has (players blue/red/green/yellow, golden gold), each a 12 % tint
-with a 2 px dashed border over a dark 3 px underlay so it reads on bright video. Rap: magenta `#E040FB`, never filled; hit (any voice) → solid
-with a magenta glow that flares (peak at 40 % of 0.5 s) and settles, like the correct pulse, badge R (★ golden rap). Freestyle: teal `#2DD4BF`; once the player is heard on it, a solid border in their
-colour with a glow, badge F, never filled. ≥ 50 % correct → border pulse (white; gold for golden) peaking at 40 % of 0.5 s, then a lasting glow.
+frame counts. Golden: gold tint + border, glow, shimmer (1.4 s). Rap and freestyle use hues no player has (players blue/red/green/yellow, golden gold). Rap (magenta `#E040FB`,
+badge R; golden rap: badge ★, border and glow gold, inside and fill magenta) and freestyle (teal `#2DD4BF`, badge F) look like golden in their hue — 20 % tint, solid 2 px
+border, soft glow, no shimmer (a 12 % tint with a dashed border was hard to see). No sung fill: lit — a rap hit (any
+voice), the player heard on a freestyle note (not scored) — the whole bar fills (70 %, ease-out) while its glow flares
+(peak at 40 % of 0.5 s) and settles, like the correct pulse; the badge turns white (`DrawLit`). ≥ 50 % correct → border pulse (white; gold for golden) peaking at 40 % of 0.5 s, then a lasting glow.
 Correct fill = player colour 85 % inside the bar (golden: gold); wrong = player colour 50 % on the sung row.
 Grid lines (Settings → **Grid lines**, default on, live): a stave as in USDX — a semitone is half a line spacing, so one
 faint line runs through the middle of every second row (8 or 6 lines); notes sit alternately on a line and between two.

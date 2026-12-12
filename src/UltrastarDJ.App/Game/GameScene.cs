@@ -115,6 +115,9 @@ public sealed class LaneState(NoteTrack track)
     /// <summary>Game time a note (by start beat) first reached ≥ 50 % correct — starts its pulse. Render thread, under <c>Sync</c>.</summary>
     public Dictionary<int, double> CorrectSince { get; } = [];
 
-    /// <summary>Game time a rap note (by start beat) was first hit — starts its glow. Render thread, under <c>Sync</c>.</summary>
-    public Dictionary<int, double> RapHitAt { get; } = [];
+    /// <summary>
+    /// Game time a rap note was first hit or a freestyle note first heard (by start beat) — starts its fill and glow.
+    /// Render thread, under <c>Sync</c>.
+    /// </summary>
+    public Dictionary<int, double> LitAt { get; } = [];
 }
