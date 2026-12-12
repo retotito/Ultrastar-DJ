@@ -325,6 +325,7 @@ public sealed class PlaybackService : IDisposable
 
             await _media.Game.LoadAsync(plan, ct);
             Song = loaded;
+            _loadedTxtWriteUtc = loaded.UsdbId is null ? SongFileLoader.LastWriteUtc(loaded) : null;
             DuetChoice = null;   // a new song: the DJ picks its duet singers again
             _confirmedSetup = null;
             Plan = plan;
@@ -429,6 +430,68 @@ public sealed class PlaybackService : IDisposable
         }
     }
 
+    // When the loaded local song's txt last changed (null: USDB, or unknown).
+    private DateTime? _loadedTxtWriteUtc;
+
+    /// <summary>
+    /// The loaded song's file was edited since it was loaded (Creator Tool, a new version saved over it): the next round
+    /// sings the file as it is now. Only timing, notes or texts changed → the song is swapped and the loaded media stays
+    /// (no second YouTube fetch); other media → loaded again. Null: nothing to do (or the song was swapped); otherwise
+    /// whether the new load worked. An edit that cannot be read keeps the loaded version — the party goes on.
+    /// </summary>
+    private async Task<bool?> TakeEditsAsync()
+    {
+        if (Song is not { UsdbId: null } song || _loadedTxtWriteUtc is not { } loadedAt
+            || SongFileLoader.LastWriteUtc(song) is not { } changedAt || changedAt == loadedAt)
+        {
+            return null;
+        }
+
+        _loadedTxtWriteUtc = changedAt;
+        Song fresh;
+        IsBusy = true;
+        try
+        {
+            fresh = await _resolver.ResolveAsync(song);
+        }
+        catch (SongLoadException ex)
+        {
+            _log.LogWarning("Replay: {Song} was edited but cannot be read ({Reason}) — playing the loaded version", song.Title, ex.Reasons[0]);
+            return null;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+
+        if (fresh.HasSameMediaAs(song))
+        {
+            _log.LogInformation("Replay: {Song} was edited — new timing and notes, same media", song.Title);
+            bool voicesChanged = fresh.Notes?.Count != song.Notes?.Count;
+            Song = fresh;
+            if (voicesChanged)
+            {
+                DuetChoice = null;
+                _confirmedSetup = null;
+                DuetChoiceChanged?.Invoke();
+            }
+
+            return null;
+        }
+
+        _log.LogInformation("Replay: {Song} was edited with other media — loading it again", song.Title);
+        try
+        {
+            await LoadAsync(fresh);
+            return State == PlaybackState.Loaded;
+        }
+        catch (SongLoadException ex)
+        {
+            _ytDlp.ShowError(L.T("playback.cannot_replay"), ex.Reasons, ex.YtDlpMayHelp, ex.Details);
+            return false;
+        }
+    }
+
     /// <summary>
     /// After a song: back to its start. Stopped in the middle, the file is only paused and a seek does it. Played to
     /// the very end of its file, mpv has closed it (keep-open=no) and a seek fails — the song was replayed on an
@@ -439,6 +502,11 @@ public sealed class PlaybackService : IDisposable
         if (State != PlaybackState.Score)
         {
             return true;
+        }
+
+        if (await TakeEditsAsync() is { } reloaded)
+        {
+            return reloaded;
         }
 
         if (_media.Game.State is not (MediaState.Ended or MediaState.Idle) || Plan is not { } plan)

@@ -24,17 +24,17 @@ public sealed class FileSystemExistence : IFileExistence
     }
 }
 
-/// <summary>Loads the note body of a song on demand (library rows carry headers only).</summary>
-public static class SongNotesLoader
+/// <summary>
+/// Reads a local song's txt again, whole: the file is the truth (it may have been edited since the library row was
+/// written). Throws <see cref="IOException"/> / <see cref="UnauthorizedAccessException"/> when it cannot be read.
+/// </summary>
+public static class SongFileLoader
 {
-    public static Song WithNotes(Song song)
-    {
-        if (song.Notes is not null || song.TxtPath is null)
-        {
-            return song;
-        }
+    /// <summary>Null when the file is no song any more (no title or artist).</summary>
+    public static Song? LoadFresh(Song row)
+        => row.TxtPath is null ? row : UltraStarParser.Reload(row, File.ReadAllText(row.TxtPath));
 
-        string text = File.ReadAllText(song.TxtPath);
-        return song with { Notes = UltraStarParser.ParseNotes(text) };
-    }
+    /// <summary>The file's last change, to notice an edit later; null when it cannot be read.</summary>
+    public static DateTime? LastWriteUtc(Song song)
+        => song.TxtPath is { } p && File.Exists(p) ? File.GetLastWriteTimeUtc(p) : null;
 }

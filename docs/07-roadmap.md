@@ -997,6 +997,21 @@ could not see how the notes went; moving a break had no effect. UltraStar Deluxe
 - [x] Verified live: a fast song with short lines, a long instrumental, a duet ("Shallow"); the first song after app
       start has its mic, the countdown runs smoothly
 
+## Sprint 41 — The library stays current  *(done)*
+
+A song replaced in a local folder still played the old version after Rescan: Play again on the score screen kept
+the song in memory, and loading read only the notes, not GAP / BPM, from the file. A txt that was gone crashed the load.
+
+- [x] Quick check: the library remembers each txt's size and change time; app start (background) and Rescan read
+      only new or changed files and drop gone ones (`FolderSync`, tested; repository and scanner tests)
+- [x] Song Sources card: "✓ 3 new songs · 1 song updated · 2 songs removed"
+- [x] Loading reads the whole txt again (headers and notes; tested); a missing txt says "Song file not found" instead of crashing
+- [x] Play again after the score screen takes an edited txt: same media → only the song is swapped (no new YouTube
+      fetch; tested); other media → loaded again
+- [x] Verified live: edit a song in the Creator Tool, Play again from the score screen; Rescan after replacing,
+      adding and deleting songs; app start with a changed folder; a deleted txt in the queue; an external drive with
+      2000+ songs picks up a new song quickly at start
+
 ---
 
 ## Later / ideas

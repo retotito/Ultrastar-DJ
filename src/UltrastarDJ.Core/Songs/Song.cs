@@ -91,6 +91,15 @@ public sealed record Song
     public long? UsdbMtime { get; init; }
 
     /// <summary>
+    /// Same files and same media timing: a player holding <paramref name="other"/>'s media can play this song without
+    /// loading again (only GAP, BPM, notes or texts differ).
+    /// </summary>
+    public bool HasSameMediaAs(Song other)
+        => AudioPath == other.AudioPath && VideoPath == other.VideoPath && YouTubeId == other.YouTubeId
+           && BackgroundPath == other.BackgroundPath && CoverPath == other.CoverPath
+           && VideoGapSec == other.VideoGapSec && StartSec == other.StartSec && EndMs == other.EndMs;
+
+    /// <summary>
     /// Popularity 0–4 from USDB views (100/500/1000/2000+), as in the prototype; <c>null</c> for local songs.
     /// USDB's own rating column is not used: the song list renders it as images, so the scraper only sees 0.
     /// </summary>

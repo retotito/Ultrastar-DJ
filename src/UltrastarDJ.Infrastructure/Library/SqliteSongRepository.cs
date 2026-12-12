@@ -6,13 +6,16 @@ using UltrastarDJ.Core.Songs;
 namespace UltrastarDJ.Infrastructure.Library;
 
 /// <summary>
-/// SQLite-backed library. One row per song header; notes are never stored (parsed on load).
-/// Schema is created on first use; bump <see cref="SchemaVersion"/> and add a migration when columns change.
+/// SQLite-backed library. One row per song header; notes are never stored (parsed on load). <c>song_files</c> remembers
+/// each folder's song files (size, change time) for the quick check; emptying it makes the next check read every file.
+/// Schema is created on first use; bump <see cref="SchemaVersion"/> and add a migration when columns change — and empty
+/// <c>song_files</c> when the parser starts reading something new from the files.
 /// </summary>
 public sealed class SqliteSongRepository : ISongRepository, IDisposable
 {
-    // 2: is_duet (a library from version 1 never checked its local songs for a second voice → NeedsRescan).
-    private const int SchemaVersion = 2;
+    // 2: is_duet. 3: song_files (an older library has none, so the first quick check reads every file once — which also
+    // finds the duets a version-1 library never checked).
+    private const int SchemaVersion = 3;
     private readonly string _connectionString;
     private readonly Lock _writeLock = new();
 
@@ -34,10 +37,15 @@ public sealed class SqliteSongRepository : ISongRepository, IDisposable
         {
             c.Execute(Schema);
         }
-        else if (version == 1)
+
+        if (version == 1)
         {
             c.Execute("ALTER TABLE songs ADD COLUMN is_duet INTEGER NOT NULL DEFAULT 0;");
-            NeedsRescan = true;
+        }
+
+        if (version is 1 or 2)
+        {
+            c.Execute(FilesSchema);
         }
 
         if (version < SchemaVersion)
@@ -46,8 +54,15 @@ public sealed class SqliteSongRepository : ISongRepository, IDisposable
         }
     }
 
-    /// <summary>The library was upgraded and its local songs lack something only a scan finds (duets): rescan them once.</summary>
-    public bool NeedsRescan { get; }
+    private const string FilesSchema = """
+        CREATE TABLE IF NOT EXISTS song_files (
+            source_id TEXT NOT NULL,
+            txt_path TEXT NOT NULL,
+            size INTEGER NOT NULL,
+            mtime INTEGER NOT NULL,
+            PRIMARY KEY (source_id, txt_path)
+        );
+        """;
 
     private const string Schema = """
         CREATE TABLE IF NOT EXISTS songs (
@@ -77,23 +92,44 @@ public sealed class SqliteSongRepository : ISongRepository, IDisposable
         );
         CREATE INDEX IF NOT EXISTS ix_songs_source ON songs(source_id);
         CREATE INDEX IF NOT EXISTS ix_songs_artist_title ON songs(artist COLLATE NOCASE, title COLLATE NOCASE);
-        """;
+        """ + FilesSchema;
 
-    public void ReplaceSource(string sourceId, IReadOnlyList<Song> songs)
+    public IReadOnlyDictionary<string, FileStamp> FileStamps(string sourceId)
+    {
+        // Songs without a remembered file (a library from before song_files) count with an impossible stamp: the check
+        // reads them again, or removes them when their file is gone.
+        using SqliteConnection c = Open();
+        return c.Query<(string Path, long Size, long Mtime)>(
+                """
+                SELECT txt_path, size, mtime FROM song_files WHERE source_id = @sourceId
+                UNION ALL
+                SELECT txt_path, -1, -1 FROM songs WHERE source_id = @sourceId AND txt_path IS NOT NULL
+                    AND txt_path NOT IN (SELECT txt_path FROM song_files WHERE source_id = @sourceId)
+                """, new { sourceId })
+            .ToDictionary(f => f.Path, f => new FileStamp(f.Size, f.Mtime), StringComparer.Ordinal);
+    }
+
+    public void ApplyChanges(string sourceId, IReadOnlyList<string> readPaths, IReadOnlyList<Song> songs, IReadOnlyList<string> removedPaths,
+        IReadOnlyDictionary<string, FileStamp> stamps)
     {
         lock (_writeLock)
         {
             using SqliteConnection c = Open();
             using SqliteTransaction tx = c.BeginTransaction();
-            c.Execute("DELETE FROM songs WHERE source_id = @sourceId", new { sourceId }, tx);
+            // A file read again leaves first: it may be no song any more, or its song changed.
+            c.Execute("DELETE FROM songs WHERE source_id = @sourceId AND txt_path = @path",
+                readPaths.Concat(removedPaths).Select(path => new { sourceId, path }), tx);
             c.Execute(
                 """
-                INSERT INTO songs (id, source_id, title, artist, bpm, gap_ms, year, language, genre, edition, creator,
+                INSERT OR REPLACE INTO songs (id, source_id, title, artist, bpm, gap_ms, year, language, genre, edition, creator,
                     txt_path, audio_path, video_path, cover_path, background_path, youtube_id, video_gap_sec, start_sec, end_ms, usdb_id, usdb_views, is_duet)
                 VALUES (@Id, @SourceId, @Title, @Artist, @Bpm, @GapMs, @Year, @Language, @Genre, @Edition, @Creator,
                     @TxtPath, @AudioPath, @VideoPath, @CoverPath, @BackgroundPath, @YouTubeId, @VideoGapSec, @StartSec, @EndMs, @UsdbId, @UsdbViews, @IsDuet)
                 """,
                 songs.Select(Row.From), tx);
+            c.Execute("DELETE FROM song_files WHERE source_id = @sourceId", new { sourceId }, tx);
+            c.Execute("INSERT INTO song_files (source_id, txt_path, size, mtime) VALUES (@sourceId, @path, @size, @mtime)",
+                stamps.Select(f => new { sourceId, path = f.Key, size = f.Value.Size, mtime = f.Value.LastWriteTicks }), tx);
             tx.Commit();
         }
     }
@@ -103,7 +139,10 @@ public sealed class SqliteSongRepository : ISongRepository, IDisposable
         lock (_writeLock)
         {
             using SqliteConnection c = Open();
-            c.Execute("DELETE FROM songs WHERE source_id = @sourceId", new { sourceId });
+            using SqliteTransaction tx = c.BeginTransaction();
+            c.Execute("DELETE FROM songs WHERE source_id = @sourceId", new { sourceId }, tx);
+            c.Execute("DELETE FROM song_files WHERE source_id = @sourceId", new { sourceId }, tx);
+            tx.Commit();
         }
     }
 

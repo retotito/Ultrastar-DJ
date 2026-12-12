@@ -262,6 +262,15 @@ public static class UltraStarParser
         };
     }
 
+    /// <summary>
+    /// A library row read again from its file's current <paramref name="text"/>: headers and notes as the file says now,
+    /// the row's id kept (marks and queue entries point at it). Null when the file is no song any more.
+    /// </summary>
+    public static Song? Reload(Song row, string text)
+        => row.TxtPath is { } txtPath && ParseSong(txtPath, row.SourceId, text) is { } fresh
+            ? fresh with { Id = row.Id, Notes = ParseNotes(text) }
+            : null;
+
     private static bool TryParseNoteLine(string line, out int start, out int length, out int pitch, out string syllable)
     {
         start = length = pitch = 0;

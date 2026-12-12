@@ -23,10 +23,17 @@ public sealed class SqliteSongRepositoryTests : IDisposable
         IsDuet = true,
     };
 
+    private static Dictionary<string, FileStamp> Stamps(params Song[] songs)
+        => songs.ToDictionary(s => s.TxtPath!, _ => new FileStamp(10, 20), StringComparer.Ordinal);
+
+    private static void Add(SqliteSongRepository repo, string source, params Song[] songs)
+        => repo.ApplyChanges(source, songs.Select(s => s.TxtPath!).ToList(), songs, [], Stamps(songs));
+
     [Fact]
-    public void OldLibrary_GetsTheDuetColumn_AndAsksForARescan()
+    public void OldLibrary_GetsTheDuetColumn_AndItsSongsAreReadAgain()
     {
-        // A library written before duets were known (schema 1): its local songs were never checked for a second voice.
+        // A library written before duets and remembered files (schema 1): its songs have no stamp, so the quick check
+        // reads each one again (or drops it when the file is gone).
         string db = Path.Combine(_dir, "lib.db");
         using (Microsoft.Data.Sqlite.SqliteConnection c = new($"Data Source={db}"))
         {
@@ -37,7 +44,7 @@ public sealed class SqliteSongRepositoryTests : IDisposable
                     bpm REAL NOT NULL, gap_ms REAL NOT NULL, year INTEGER, language TEXT, genre TEXT, edition TEXT, creator TEXT,
                     txt_path TEXT, audio_path TEXT, video_path TEXT, cover_path TEXT, background_path TEXT, youtube_id TEXT,
                     video_gap_sec REAL, start_sec REAL, end_ms REAL, usdb_id INTEGER, usdb_views INTEGER);
-                INSERT INTO songs (id, source_id, title, artist, bpm, gap_ms) VALUES ('s1::a', 's1', 'Old', 'Artist', 300, 0);
+                INSERT INTO songs (id, source_id, title, artist, bpm, gap_ms, txt_path) VALUES ('s1::a', 's1', 'Old', 'Artist', 300, 0, '/x/a.txt');
                 PRAGMA user_version=1;
                 """;
             cmd.ExecuteNonQuery();
@@ -46,52 +53,64 @@ public sealed class SqliteSongRepositoryTests : IDisposable
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         using SqliteSongRepository repo = new(db);
 
-        Assert.True(repo.NeedsRescan);
         Assert.False(Assert.Single(repo.GetAll()).IsDuet);
+        KeyValuePair<string, FileStamp> stamp = Assert.Single(repo.FileStamps("s1"));
+        Assert.Equal("/x/a.txt", stamp.Key);
+        Assert.Equal(new FileStamp(-1, -1), stamp.Value);
     }
 
     [Fact]
-    public void NewLibrary_NeedsNoRescan()
-    {
-        using SqliteSongRepository repo = new(Path.Combine(_dir, "lib.db"));
-        Assert.False(repo.NeedsRescan);
-    }
-
-    [Fact]
-    public void ReplaceSource_RoundTripsAllColumns()
+    public void ApplyChanges_RoundTripsAllColumns_AndRemembersTheFiles()
     {
         using SqliteSongRepository repo = new(Path.Combine(_dir, "lib.db"));
         Song original = Song("s1::a");
 
-        repo.ReplaceSource("s1", [original]);
-        Song loaded = Assert.Single(repo.GetAll());
+        Add(repo, "s1", original);
 
-        Assert.Equal(original, loaded);
+        Assert.Equal(original, Assert.Single(repo.GetAll()));
+        Assert.Equal(Stamps(original), repo.FileStamps("s1"));
     }
 
     [Fact]
-    public void ReplaceSource_OnlyTouchesThatSource()
+    public void ApplyChanges_ReplacesReadFiles_DropsRemovedOnes_KeepsTheRest()
     {
         using SqliteSongRepository repo = new(Path.Combine(_dir, "lib.db"));
-        repo.ReplaceSource("s1", [Song("s1::a"), Song("s1::b")]);
-        repo.ReplaceSource("s2", [Song("s2::c", "s2")]);
+        Song a = Song("s1::a"), b = Song("s1::b"), c = Song("s1::c");
+        Add(repo, "s1", a, b, c);
+        Add(repo, "s2", Song("s2::d", "s2"));
 
-        repo.ReplaceSource("s1", [Song("s1::z")]);
+        Song newA = a with { Title = "Edited" };
+        Dictionary<string, FileStamp> stamps = Stamps(newA, c);
+        repo.ApplyChanges("s1", [a.TxtPath!], [newA], [b.TxtPath!], stamps);
 
-        Assert.Equal(["s1::z", "s2::c"], repo.GetAll().Select(s => s.Id).Order());
-        Assert.Equal(1, repo.CountBySource("s1"));
-        Assert.Equal(1, repo.CountBySource("s2"));
+        Assert.Equal(["Edited", "Title s1::c", "Title s2::d"], repo.GetAll().Select(s => s.Title).Order());
+        Assert.Equal(stamps, repo.FileStamps("s1"));
+        Assert.Single(repo.FileStamps("s2"));
     }
 
     [Fact]
-    public void RemoveSource_DeletesItsSongs()
+    public void ApplyChanges_AFileThatIsNoSongAnyMore_LeavesTheLibrary()
     {
         using SqliteSongRepository repo = new(Path.Combine(_dir, "lib.db"));
-        repo.ReplaceSource("s1", [Song("s1::a")]);
+        Song a = Song("s1::a");
+        Add(repo, "s1", a);
+
+        repo.ApplyChanges("s1", [a.TxtPath!], [], [], Stamps(a));
+
+        Assert.Empty(repo.GetAll());
+        Assert.Single(repo.FileStamps("s1"));
+    }
+
+    [Fact]
+    public void RemoveSource_DeletesItsSongsAndFiles()
+    {
+        using SqliteSongRepository repo = new(Path.Combine(_dir, "lib.db"));
+        Add(repo, "s1", Song("s1::a"));
 
         repo.RemoveSource("s1");
 
         Assert.Empty(repo.GetAll());
+        Assert.Empty(repo.FileStamps("s1"));
     }
 
     [Fact]
@@ -100,15 +119,16 @@ public sealed class SqliteSongRepositoryTests : IDisposable
         string db = Path.Combine(_dir, "lib.db");
         using (SqliteSongRepository repo = new(db))
         {
-            repo.ReplaceSource("s1", [Song("s1::a")]);
+            Add(repo, "s1", Song("s1::a"));
         }
 
         using SqliteSongRepository again = new(db);
         Assert.Single(again.GetAll());
+        Assert.Single(again.FileStamps("s1"));
     }
 
     [Fact]
-    public async Task Scanner_FindsTxtFilesRecursively()
+    public async Task Scanner_FindsTxtFilesRecursively_AndRemembersNonSongs()
     {
         string songs = Path.Combine(_dir, "songs", "Artist - Title");
         Directory.CreateDirectory(songs);
@@ -116,10 +136,40 @@ public sealed class SqliteSongRepositoryTests : IDisposable
         await File.WriteAllTextAsync(Path.Combine(songs, "notes.txt"), "just a note, not a song\n");
 
         LocalFolderScanner scanner = new(NullLogger<LocalFolderScanner>.Instance);
-        IReadOnlyList<Song> result = await scanner.ScanAsync("src", Path.Combine(_dir, "songs"));
+        LocalFolderScanner.Changes? result = await scanner.CheckAsync("src", Path.Combine(_dir, "songs"), new Dictionary<string, FileStamp>());
 
-        Song song = Assert.Single(result);
+        Assert.NotNull(result);
+        Song song = Assert.Single(result.Songs);
         Assert.Equal("Title", song.Title);
         Assert.Equal(Path.Combine(songs, "a.mp3"), song.AudioPath);
+        Assert.Equal(2, result.Stamps.Count);
+    }
+
+    [Fact]
+    public async Task Scanner_ReadsOnlyChangedFiles()
+    {
+        string folder = Path.Combine(_dir, "songs");
+        Directory.CreateDirectory(folder);
+        string one = Path.Combine(folder, "one.txt"), two = Path.Combine(folder, "two.txt");
+        await File.WriteAllTextAsync(one, "#TITLE:One\n#ARTIST:A\n#MP3:a.mp3\n: 0 1 0 la\nE\n");
+        await File.WriteAllTextAsync(two, "#TITLE:Two\n#ARTIST:A\n#MP3:a.mp3\n: 0 1 0 la\nE\n");
+        LocalFolderScanner scanner = new(NullLogger<LocalFolderScanner>.Instance);
+        LocalFolderScanner.Changes first = (await scanner.CheckAsync("src", folder, new Dictionary<string, FileStamp>()))!;
+
+        await File.WriteAllTextAsync(two, "#TITLE:Two edited\n#ARTIST:A\n#MP3:a.mp3\n: 0 1 0 la\nE\n");
+        File.SetLastWriteTimeUtc(two, DateTime.UtcNow.AddMinutes(1));
+        File.Delete(one);
+        LocalFolderScanner.Changes second = (await scanner.CheckAsync("src", folder, first.Stamps))!;
+
+        Assert.Equal([two], second.ReadPaths);
+        Assert.Equal("Two edited", Assert.Single(second.Songs).Title);
+        Assert.Equal([one], second.RemovedPaths);
+    }
+
+    [Fact]
+    public async Task Scanner_MissingFolder_ChangesNothing()
+    {
+        LocalFolderScanner scanner = new(NullLogger<LocalFolderScanner>.Instance);
+        Assert.Null(await scanner.CheckAsync("src", Path.Combine(_dir, "unplugged"), new Dictionary<string, FileStamp>()));
     }
 }

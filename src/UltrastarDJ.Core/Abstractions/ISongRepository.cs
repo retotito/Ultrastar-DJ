@@ -18,12 +18,18 @@ public enum SongSourceType
 /// <summary>Library persistence. Implementations are safe to call from any thread; queries return snapshots.</summary>
 public interface ISongRepository
 {
-    /// <summary>Replaces every song of <paramref name="sourceId"/> with <paramref name="songs"/> in one transaction.</summary>
-    void ReplaceSource(string sourceId, IReadOnlyList<Song> songs);
+    /// <summary>The song files of a folder as last read (path → stamp), for the quick check (<see cref="FolderSync"/>).</summary>
+    IReadOnlyDictionary<string, FileStamp> FileStamps(string sourceId);
+
+    /// <summary>
+    /// One quick check's result, in one transaction: the songs of <paramref name="readPaths"/> and
+    /// <paramref name="removedPaths"/> leave, <paramref name="songs"/> (read from <paramref name="readPaths"/>) come in,
+    /// and <paramref name="stamps"/> become the folder's remembered files (also those that are no song).
+    /// </summary>
+    void ApplyChanges(string sourceId, IReadOnlyList<string> readPaths, IReadOnlyList<Song> songs, IReadOnlyList<string> removedPaths,
+        IReadOnlyDictionary<string, FileStamp> stamps);
+
     void RemoveSource(string sourceId);
     IReadOnlyList<Song> GetAll();
     int CountBySource(string sourceId);
-
-    /// <summary>Upgraded from an older library: local songs lack what only a scan finds (duets) — rescan them once.</summary>
-    bool NeedsRescan { get; }
 }

@@ -46,26 +46,23 @@ public sealed class LibraryService : IDisposable
         CheckAvailability(atStart: true);
         // Folders on USB drives come and go; poll cheaply (Directory.Exists) instead of a watcher per source.
         _availabilityTimer = new Timer(_ => CheckAvailability(atStart: false), null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(5));
-        if (repo.NeedsRescan)
-        {
-            _ = RescanAfterUpgradeAsync();
-        }
+        _ = CheckFoldersAtStartAsync();
     }
 
-    // The library was upgraded (duets): rescan the connected folders once in the background. Unplugged ones keep their
-    // songs as they were and get the rescan when the drive comes back (RescanReturnedAsync).
-    private async Task RescanAfterUpgradeAsync()
+    // Every start: the quick check of each connected folder, in the background — the library is usable meanwhile from
+    // the database. Songs added, changed or deleted while the app was closed show up without a rescan. Unplugged
+    // folders keep their songs and are checked when the drive comes back (RescanReturnedAsync).
+    private async Task CheckFoldersAtStartAsync()
     {
         foreach (SongSource source in _doc.Sources.Where(s => s.Enabled && IsReachableNow(s.Id)).ToList())
         {
             try
             {
                 await RescanAsync(source.Id).ConfigureAwait(false);
-                _log.LogInformation("Library upgrade: rescanned {Source} (duets)", source.Label);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                _log.LogWarning(ex, "Library upgrade: rescan of {Source} failed", source.Label);
+                _log.LogWarning(ex, "Start check of {Source} failed", source.Label);
             }
         }
     }
@@ -210,34 +207,68 @@ public sealed class LibraryService : IDisposable
         Changed?.Invoke();
     }
 
-    public async Task AddLocalFolderAsync(string path, IProgress<LocalFolderScanner.Progress>? progress = null, CancellationToken ct = default)
+    public async Task<ScanSummary?> AddLocalFolderAsync(string path, IProgress<LocalFolderScanner.Progress>? progress = null, CancellationToken ct = default)
     {
         if (_doc.Sources.Any(s => s.Path is { } p && string.Equals(Path.GetFullPath(p), Path.GetFullPath(path), StringComparison.Ordinal)))
         {
             _log.LogInformation("Source already present: {Path}", path);
-            return;
+            return null;
         }
 
         SongSource source = SongSource.LocalFolder(path);
         _doc = _doc with { Sources = [.. _doc.Sources, source] };
         _settings.Save(SettingsName, _doc);
         Changed?.Invoke();
-        await RescanAsync(source.Id, progress, ct).ConfigureAwait(false);
+        return await RescanAsync(source.Id, progress, ct).ConfigureAwait(false);
     }
 
-    public async Task RescanAsync(string sourceId, IProgress<LocalFolderScanner.Progress>? progress = null, CancellationToken ct = default)
+    /// <summary>What a folder check changed, in songs.</summary>
+    public sealed record ScanSummary(int Added, int Updated, int Removed);
+
+    // One check at a time: the start check and a Rescan must not write the same folder's songs at once.
+    private readonly SemaphoreSlim _scanGate = new(1, 1);
+
+    /// <summary>
+    /// The quick check (Rescan, Add folder, start, a drive back): reads only new or changed song files, drops the songs
+    /// of files gone. Null when the folder is not there.
+    /// </summary>
+    public async Task<ScanSummary?> RescanAsync(string sourceId, IProgress<LocalFolderScanner.Progress>? progress = null, CancellationToken ct = default)
     {
         SongSource? source = _doc.Sources.FirstOrDefault(s => s.Id == sourceId);
         if (source?.Path is null)
         {
-            return;
+            return null;
         }
 
-        IReadOnlyList<Song> songs = await _scanner.ScanAsync(source.Id, source.Path, progress, ct).ConfigureAwait(false);
-        _repo.ReplaceSource(source.Id, songs);
-        _localSongs = _repo.GetAll();
-        _songs = Merge();
-        Changed?.Invoke();
+        await _scanGate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            LocalFolderScanner.Changes? changes = await _scanner.CheckAsync(source.Id, source.Path, _repo.FileStamps(source.Id), progress, ct).ConfigureAwait(false);
+            if (changes is null)
+            {
+                return null;
+            }
+
+            HashSet<string> before = [.. _localSongs.Where(s => s.SourceId == source.Id && s.TxtPath is not null).Select(s => s.TxtPath!)];
+            HashSet<string> after = [.. changes.Songs.Select(s => s.TxtPath!)];
+            ScanSummary summary = new(
+                Added: after.Count(p => !before.Contains(p)),
+                Updated: after.Count(before.Contains),
+                Removed: changes.ReadPaths.Concat(changes.RemovedPaths).Count(p => before.Contains(p) && !after.Contains(p)));
+            _repo.ApplyChanges(source.Id, changes.ReadPaths, changes.Songs, changes.RemovedPaths, changes.Stamps);
+            if (!changes.IsEmpty)
+            {
+                _localSongs = _repo.GetAll();
+                _songs = Merge();
+                Changed?.Invoke();
+            }
+
+            return summary;
+        }
+        finally
+        {
+            _scanGate.Release();
+        }
     }
 
     public void RemoveSource(string sourceId)

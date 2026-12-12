@@ -7,7 +7,7 @@ namespace UltrastarDJ.App.Services;
 
 /// <summary>
 /// Turns a library row into a playable <see cref="Song"/>: USDB rows get their txt (network/cache) and
-/// YouTube id, every song is validated, local songs get their notes parsed. Throws <see cref="SongLoadException"/>.
+/// YouTube id, local songs are read again from their file (headers and notes), every song is validated. Throws <see cref="SongLoadException"/>.
 /// </summary>
 public sealed class SongResolver(UsdbService usdb, LibraryService library)
 {
@@ -25,6 +25,10 @@ public sealed class SongResolver(UsdbService usdb, LibraryService library)
         {
             song = await ResolveUsdbAsync(song, usdbId, ct).ConfigureAwait(false);
         }
+        else if (song.TxtPath is not null)
+        {
+            song = await Task.Run(() => LoadLocal(song), ct).ConfigureAwait(false);
+        }
 
         SongValidationResult v = _validator.Validate(song);
         if (!v.IsValid)
@@ -32,15 +36,29 @@ public sealed class SongResolver(UsdbService usdb, LibraryService library)
             throw new SongLoadException(string.Join("\n", v.Errors.Select(e => e.Message)), songProblem: true);
         }
 
-        Song loaded = v.Song.Notes is null
-            ? await Task.Run(() => SongNotesLoader.WithNotes(v.Song), ct).ConfigureAwait(false)
-            : v.Song;
-        if (loaded.Notes is null || loaded.Notes.Count == 0)
+        if (v.Song.Notes is null || v.Song.Notes.Count == 0)
         {
             throw new SongLoadException(L.T("load.no_notes"), songProblem: true);
         }
 
-        return loaded;
+        return v.Song;
+    }
+
+    // The whole file again, not only its notes: the library row may be older than an edit (GAP, BPM, media files).
+    // A file that is gone is no broken song — the folder changed; a rescan tidies the library.
+    private static Song LoadLocal(Song row)
+    {
+        Song? fresh;
+        try
+        {
+            fresh = SongFileLoader.LoadFresh(row);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new SongLoadException(L.T("load.txt_missing"), ex.Message);
+        }
+
+        return fresh ?? throw new SongLoadException(L.T("load.no_notes"), songProblem: true);
     }
 
     private async Task<Song> ResolveUsdbAsync(Song song, int usdbId, CancellationToken ct)

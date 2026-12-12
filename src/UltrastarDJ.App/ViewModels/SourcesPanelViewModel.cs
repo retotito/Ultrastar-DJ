@@ -354,17 +354,16 @@ public sealed partial class SourcesPanelViewModel : ViewModelBase, IDisposable
     private Progress<LocalFolderScanner.Progress> Progress(string path)
         => new(p => SetScan(path, new ScanState(true, L.F("sources.scanning", p.Parsed, p.Found))));
 
-    private async Task RunScanAsync(string path, bool added, Func<Task> scan)
+    private async Task RunScanAsync(string path, bool added, Func<Task<LibraryService.ScanSummary?>> scan)
     {
         string key = Key(path);
         int run = _scanRuns[key] = _scanRuns.GetValueOrDefault(key) + 1;
-        int before = added ? 0 : CountAt(path);
         Busy = true;
         SetScan(path, new ScanState(true, L.T("sources.scan_starting")));
         try
         {
-            await scan();
-            SetScan(path, new ScanState(false, ScanResult(CountAt(path) - before, added)));
+            LibraryService.ScanSummary? summary = await scan();
+            SetScan(path, summary is null ? null : new ScanState(false, ScanResult(summary, added)));
             await Task.Delay(ScanResultShown);
             if (_scanRuns[key] == run)
             {
@@ -383,19 +382,32 @@ public sealed partial class SourcesPanelViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private int CountAt(string path)
-        => _library.Sources.FirstOrDefault(s => s.Path is { } p && Key(p) == Key(path)) is { } s ? _library.CountFor(s.Id) : 0;
-
-    private static string ScanResult(int change, bool added) => (added, change) switch
+    // "✓ 3 new songs · 1 song updated · 2 songs removed", "✓ Up to date"; a new folder: "✓ 3400 songs found".
+    private static string ScanResult(LibraryService.ScanSummary s, bool added)
     {
-        (true, 1) => L.T("sources.scan_found_one"),
-        (true, _) => L.F("sources.scan_found", change),
-        (false, 0) => L.T("sources.scan_up_to_date"),
-        (false, 1) => L.T("sources.scan_new_one"),
-        (false, > 1) => L.F("sources.scan_new", change),
-        (false, -1) => L.T("sources.scan_removed_one"),
-        _ => L.F("sources.scan_removed", -change),
-    };
+        if (added)
+        {
+            return s.Added == 1 ? L.T("sources.scan_found_one") : L.F("sources.scan_found", s.Added);
+        }
+
+        List<string> parts = [];
+        if (s.Added > 0)
+        {
+            parts.Add(s.Added == 1 ? L.T("sources.scan_new_one") : L.F("sources.scan_new", s.Added));
+        }
+
+        if (s.Updated > 0)
+        {
+            parts.Add(s.Updated == 1 ? L.T("sources.scan_updated_one") : L.F("sources.scan_updated", s.Updated));
+        }
+
+        if (s.Removed > 0)
+        {
+            parts.Add(s.Removed == 1 ? L.T("sources.scan_removed_one") : L.F("sources.scan_removed", s.Removed));
+        }
+
+        return parts.Count == 0 ? L.T("sources.scan_up_to_date") : "✓ " + string.Join(" · ", parts);
+    }
 }
 
 public sealed partial class SourceRowViewModel(SongSource source, int count, bool available, SourcesPanelViewModel owner) : ObservableObject
