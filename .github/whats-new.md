@@ -1,6 +1,9 @@
-- New duet look when both singers share a screen: voice 1's lyrics at the top of the screen, voice 2's at the bottom, both at full size and the notes in between, with each singer's name, score and mic meter inside their lyrics bar. A voice's lyrics only appear shortly before it sings.
-- Lyrics now switch at the song's line breaks: a short line in a fast song stays on screen long enough to see how you sang it.
-- New setting: Lyrics size (Small, Normal, Large, Extra large). Normal is bigger than before and grows with the screen, so lyrics are readable on large beamers. Lines too long for the screen get smaller instead of being cut off.
-- A single singer's notes no longer stretch over the whole screen, so big jumps are easier to follow.
-- Fixed: the countdown could stall and the mic stay silent when a mic was slow to start.
-- Fixed: a very low score showed as an upright stick on the score screen.
+- Your song folders stay up to date: at startup and on Rescan, only new or changed songs are read — fast even with thousands of songs, also on external drives.
+- A song you edited (for example in the Creator Tool) plays in its new version, even with Play again from the score screen.
+- A deleted song is no longer played again; you get a clear message instead.
+- New column "Updated" in the song list: see which songs came in or were corrected recently, newest first.
+- Song details show when a song was created and changed (USDB songs: when they were last changed on USDB).
+- Rap and freestyle notes are easier to see and fill with colour when you sing them; golden rap notes have a gold border.
+- The DJ microphone switches to "No microphone" when it is unplugged, like the players' mics.
+- Rescanning a folder shows its progress and the result in the folder's card; removing a folder or disconnecting USDB asks first.
+- The note field for broken songs keeps its width and no longer lags when typing.
