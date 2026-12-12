@@ -305,6 +305,12 @@
     <Setter Property="Foreground" Value="{DynamicResource BrushPrimary}" />
   </Style>
 
+  <!-- Single-line text boxes never scroll vertically: the library search showed its hidden scrollbar's up arrow under
+       the mouse for a moment after the clear X (the content briefly measured taller than the box). -->
+  <Style Selector="TextBox[AcceptsReturn=False]">
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+  </Style>
+
   <!-- Borderless text box that reads like a label until focused (player names) -->
   <Style Selector="TextBox.inline">
     <Setter Property="Background" Value="Transparent" />

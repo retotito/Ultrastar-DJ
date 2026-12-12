@@ -985,6 +985,7 @@ could not see how the notes went; moving a break had no effect. UltraStar Deluxe
 - [x] DJ mic follows plug / unplug like the players: not plugged in at startup, unplugged or lost → "No microphone" (tested)
 - [x] Song Sources: scan feedback in the folder's card (spinner, progress, "✓ 3 new songs" for 5 s); the library total line is gone
 - [x] Song Sources: removing a folder and disconnecting USDB ask first, in the card (Cancel / Remove)
+- [x] Single-line text boxes never scroll vertically (the library search showed a scrollbar arrow after its clear X)
 - [x] Progress bar always blue (it changed colour with the singing voice); duet lyrics lightly tinted in the
       singer's colour (50 %; 25 % was not visible), the next-line preview too, the lead-in bar in that colour;
       solo stays white / grey / blue
