@@ -14,7 +14,8 @@ namespace UltrastarDJ.App.Services;
 /// The DJ mic (docs/03-game-engine.md "DJ mic"): one input heard on the game output while no song runs, for
 /// announcements. Its own <see cref="MicEngine"/> and <see cref="MonitorMixer"/>, so it never touches the singers'
 /// streams. Open only while on: an open stream stops the plug/unplug poll. Always starts off; a song (countdown on)
-/// switches it off and it stays off.
+/// switches it off and it stays off. Like the players' mics (AudioInputService): a mic not plugged in at startup,
+/// unplugged later, or lost while on is unassigned (back to "No microphone"); a mic plugged in is offered, never chosen.
 /// </summary>
 public sealed class DjMicService : IDisposable
 {
@@ -26,14 +27,16 @@ public sealed class DjMicService : IDisposable
     private readonly MediaService _media;
     private readonly PlaybackService _playback;
     private readonly NotificationService _notifications;
+    private readonly AudioInputService _inputs;
     private readonly ILogger<DjMicService> _log;
     private readonly MicEngine _engine;
     private readonly MonitorMixer _mixer;
     private bool _offRequested;
 
     public DjMicService(ISettingsStore settings, IAudioBackend backend, OutputsService outputs, MediaService media, PlaybackService playback,
-        NotificationService notifications, ILoggerFactory loggers)
+        NotificationService notifications, AudioInputService inputs, ILoggerFactory loggers)
     {
+        _inputs = inputs;
         _settings = settings;
         _outputs = outputs;
         _media = media;
@@ -46,6 +49,27 @@ public sealed class DjMicService : IDisposable
         _engine.DeviceLost += id => Dispatcher.UIThread.Post(() => OnDeviceLost(id));
         _playback.StateChanged += _ => OnPlaybackChanged();
         _outputs.GameOutputChanged += () => TurnOff();
+        // The players' plug / unplug watch; it also re-reads the devices after this mic's own stream died.
+        _inputs.MicsChanged += () => ReleaseIfMissing(L.T("mic.disconnected"));
+    }
+
+    /// <summary>Startup: a chosen mic that is not plugged in is unassigned, with a toast.</summary>
+    public void ReleaseMissingMicAtStartup() => ReleaseIfMissing(L.T("mic.not_found"));
+
+    private void ReleaseIfMissing(string title)
+    {
+        if (Config.Mic is { } mic && MicPresence.IsMissing(mic, _inputs.PresentInputs))
+        {
+            Unassign(title, mic);
+        }
+    }
+
+    private void Unassign(string title, MicBinding mic)
+    {
+        _log.LogInformation("DJ mic unassigned: {Device} not plugged in", mic.DeviceId);
+        _notifications.Warn(title, $"{L.T("dj_mic.title")} ({mic.DeviceId}, {mic.Channel.ToString().ToLowerInvariant()}){L.T("mic.unassigned_detail")}");
+        // Turns it off too (a changed mic always does).
+        Update(c => c with { Mic = null });
     }
 
     /// <summary>UI thread: on/off, connecting, allowed or config changed.</summary>
@@ -201,7 +225,14 @@ public sealed class DjMicService : IDisposable
     private void OnDeviceLost(string deviceId)
     {
         TurnOff();
-        _notifications.Warn(L.T("mic.disconnected"), $"{L.T("dj_mic.title")} ({deviceId})");
+        if (Config.Mic is { } mic && mic.DeviceId == deviceId)
+        {
+            Unassign(L.T("mic.disconnected"), mic);
+        }
+        else
+        {
+            _notifications.Warn(L.T("mic.disconnected"), $"{L.T("dj_mic.title")} ({deviceId})");
+        }
     }
 
     public void Dispose()

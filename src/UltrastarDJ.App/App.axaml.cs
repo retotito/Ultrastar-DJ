@@ -80,6 +80,7 @@ public sealed partial class App : Application
         _services.GetRequiredService<AppSettingsService>();
         desktop.MainWindow = window;
         _services.GetRequiredService<AudioInputService>().ReleaseMissingMicsAtStartup();
+        _services.GetRequiredService<DjMicService>().ReleaseMissingMicAtStartup();
         // First connectivity probe, then USDB auto-login (skipped while offline; it reconnects when back online).
         _ = StartNetworkAsync(_services);
         _ = _services.GetRequiredService<SongbookService>().AutoStartAsync();

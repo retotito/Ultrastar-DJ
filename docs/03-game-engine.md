@@ -289,6 +289,9 @@ into the desk as usual.
   Open only while on (an open stream stops the plug/unplug poll), opened off the UI thread (a slow device answers
   after seconds — "Mic plug / unplug"). Not answering, cannot open, game output missing or the mic lost: a toast,
   and it is off. Another game output switches it off.
+- **Plug / unplug** as for the players (`MicPresence.IsMissing`, tested): a chosen mic not plugged in at startup,
+  unplugged later (the players' poll) or lost while on is unassigned — back to "No microphone", with the same toast. A
+  mic plugged in again is offered, never chosen by itself.
 
 ## Scoring (`Core.ScoreEngine`)
 

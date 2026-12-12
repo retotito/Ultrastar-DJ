@@ -59,6 +59,20 @@ public class MicPresenceTests
     }
 }
 
+public class DjMicPresenceTests
+{
+    private static readonly HashSet<string> Present = ["SingStar", "USB Headset"];
+
+    [Fact]
+    public void IsMissing_UnpluggedDevice() => Assert.True(MicPresence.IsMissing(new MicBinding("Logi H340", MicChannelSide.Mono), Present));
+
+    [Fact]
+    public void IsMissing_PluggedDevice_No() => Assert.False(MicPresence.IsMissing(new MicBinding("USB Headset", MicChannelSide.Mono), Present));
+
+    [Fact]
+    public void IsMissing_NoMicChosen_No() => Assert.False(MicPresence.IsMissing(null, Present));
+}
+
 public class MicBindingTests
 {
     private static MicBinding B(string dev, MicChannelSide side) => new(dev, side);

@@ -59,11 +59,15 @@ public sealed partial class DjMicViewModel : ViewModelBase
     /// <summary>Every input (also one a player sings on: the two are never open together).</summary>
     public ObservableCollection<MicOption> MicOptions { get; } = [];
 
+    // The device list last offered (without the "not connected" entry), to re-select when the service unassigns the mic.
+    private List<MicOption> _options = [];
+
     public void RebuildOptions(IEnumerable<MicOption> options)
     {
+        _options = [.. options];
         _loading = true;
         MicOptions.Clear();
-        foreach (MicOption o in options)
+        foreach (MicOption o in _options)
         {
             MicOptions.Add(o with { UsedBy = null });
         }
@@ -144,6 +148,12 @@ public sealed partial class DjMicViewModel : ViewModelBase
 
     private void OnServiceChanged()
     {
+        // Unassigned by the service (unplugged): show "No microphone", drop the "not connected" entry.
+        if (_options.Count > 0 && !Equals(SelectedMic?.Binding, _mic.Config.Mic))
+        {
+            RebuildOptions(_options);
+        }
+
         if (_mic.IsOn)
         {
             _meterTimer.Start();

@@ -16,6 +16,10 @@ public static class MicPresence
     public static IReadOnlyList<PlayerConfig> Missing(IEnumerable<PlayerConfig> players, IReadOnlySet<string> presentDeviceIds)
         => players.Where(p => p.Mic is { } m && !presentDeviceIds.Contains(m.DeviceId)).ToList();
 
+    /// <summary>A chosen mic (the DJ mic) whose device is not plugged in; no mic chosen is never missing.</summary>
+    public static bool IsMissing(MicBinding? mic, IReadOnlySet<string> presentDeviceIds)
+        => mic is { } m && !presentDeviceIds.Contains(m.DeviceId);
+
     /// <summary>Players whose mic is on one of <paramref name="deviceIds"/>.</summary>
     public static IReadOnlyList<PlayerConfig> On(IEnumerable<PlayerConfig> players, IEnumerable<string> deviceIds)
     {

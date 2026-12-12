@@ -67,6 +67,9 @@ public sealed class AudioInputService : IDisposable
         Unassign(missing);
     }
 
+    /// <summary>Input device ids plugged in, as of the last enumeration (startup, the poll, a lost stream).</summary>
+    public IReadOnlySet<string> PresentInputs => _present;
+
     public IAudioBackend Backend { get; }
     public MicEngine Mics { get; }
     public MonitorMixer Monitor { get; }
