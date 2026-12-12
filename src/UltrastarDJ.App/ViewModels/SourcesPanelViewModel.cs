@@ -247,9 +247,17 @@ public sealed partial class SourcesPanelViewModel : ViewModelBase, IDisposable
 
     [RelayCommand] private void UsdbAbort() => _usdb.AbortSync();
 
+    // Disconnecting asks first, in the card: getting the songs back means logging in and syncing again (hours on a slow
+    // connection). Marks survive (USDB song ids are stable), and so do the song texts on disk.
+    [ObservableProperty] private bool _usdbConfirmingDisconnect;
+
+    [RelayCommand] private void UsdbAskDisconnect() => UsdbConfirmingDisconnect = true;
+    [RelayCommand] private void UsdbCancelDisconnect() => UsdbConfirmingDisconnect = false;
+
     [RelayCommand]
     private void UsdbDisconnect()
     {
+        UsdbConfirmingDisconnect = false;
         _usdb.Disconnect();
         UsdbPassword = "";
         RefreshUsdb();
@@ -422,6 +430,12 @@ public sealed partial class SourceRowViewModel(SongSource source, int count, boo
     partial void OnEnabledChanged(bool value) => owner.SetEnabled(source.Id, value);
 
     [RelayCommand] private Task RescanAsync() => owner.RescanAsync(source.Id);
+    // Removing asks first, in the card: a song's id contains its folder's id, and a folder added again gets a new one —
+    // its songs' favourites, broken / blacklist marks and notes would no longer find them, nor saved queues or requests.
+    [ObservableProperty] private bool _confirmingRemove;
+
+    [RelayCommand] private void AskRemove() => ConfirmingRemove = true;
+    [RelayCommand] private void CancelRemove() => ConfirmingRemove = false;
     [RelayCommand] private void Remove() => owner.Remove(source.Id);
     [RelayCommand] private void ShowFolder() => owner.ShowFolder(Path);
 }

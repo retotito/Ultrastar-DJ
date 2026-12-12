@@ -20,7 +20,7 @@
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:SourceRowViewModel">
           <Border Classes="card" Margin="0,0,0,8">
-            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto">
               <ToggleSwitch Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" IsChecked="{Binding Enabled}" OnContent="" OffContent="" VerticalAlignment="Center"
                             Margin="0,0,8,0" ToolTip.Tip="{l:T sources.off_folder_s_songs}" />
               <!-- A long folder name ends in "…" (full name on hover) instead of running under the buttons. -->
@@ -44,7 +44,7 @@
                   <c:Spinner IsVisible="{Binding Scanning}" />
                 </Panel>
               </Button>
-              <Button Grid.Row="0" Grid.Column="4" Classes="sidebar" Command="{Binding RemoveCommand}" ToolTip.Tip="{l:T sources.remove_source}">
+              <Button Grid.Row="0" Grid.Column="4" Classes="sidebar" Command="{Binding AskRemoveCommand}" ToolTip.Tip="{l:T sources.remove_source}">
                 <c:Icon Glyph="delete" FontSize="{StaticResource IconMd}" />
               </Button>
               <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" ColumnDefinitions="*,Auto" Opacity="{Binding Opacity}">
@@ -54,6 +54,13 @@
                 <TextBlock Grid.Column="1" FontSize="{StaticResource TextXs}" Text="{Binding ScanText}" Margin="8,0,0,0" Foreground="{DynamicResource BrushGo}" FontWeight="SemiBold"
                            IsVisible="{Binding ScanDone}" />
               </Grid>
+              <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="5" Spacing="{StaticResource Space2}" Margin="0,8,0,0" IsVisible="{Binding ConfirmingRemove}">
+                <TextBlock FontSize="{StaticResource TextXs}" TextWrapping="Wrap" Text="{l:T sources.remove_folder_confirm}" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space1}">
+                  <Button Classes="tonal" Command="{Binding CancelRemoveCommand}" Content="{l:T sources.cancel}" />
+                  <Button Classes="tonal stop" Command="{Binding RemoveCommand}" Content="{l:T sources.remove}" />
+                </StackPanel>
+              </StackPanel>
             </Grid>
           </Border>
         </DataTemplate>
@@ -99,9 +106,16 @@
             <c:Icon Glyph="cloud_download" FontSize="{StaticResource IconMd}" />
           </Button>
           <Button Classes="tonal stop" Command="{Binding UsdbAbortCommand}" Content="{l:T sources.stop_sync}" IsVisible="{Binding UsdbSyncing}" />
-          <Button Classes="sidebar" Command="{Binding UsdbDisconnectCommand}" ToolTip.Tip="{l:T sources.disconnect_remove_usdb_songs}" IsEnabled="{Binding !UsdbSyncing}">
+          <Button Classes="sidebar" Command="{Binding UsdbAskDisconnectCommand}" ToolTip.Tip="{l:T sources.disconnect_remove_usdb_songs}" IsEnabled="{Binding !UsdbSyncing}">
             <c:Icon Glyph="logout" FontSize="{StaticResource IconMd}" />
           </Button>
+        </StackPanel>
+        <StackPanel Spacing="{StaticResource Space2}" IsVisible="{Binding UsdbConfirmingDisconnect}">
+          <TextBlock FontSize="{StaticResource TextXs}" TextWrapping="Wrap" Text="{l:T sources.usdb_disconnect_confirm}" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource Space1}">
+            <Button Classes="tonal" Command="{Binding UsdbCancelDisconnectCommand}" Content="{l:T sources.cancel}" />
+            <Button Classes="tonal stop" Command="{Binding UsdbDisconnectCommand}" Content="{l:T sources.disconnect}" />
+          </StackPanel>
         </StackPanel>
         <ProgressBar IsIndeterminate="True" Height="4" IsVisible="{Binding UsdbSyncing}" />
 
