@@ -206,7 +206,7 @@ public sealed partial class SongDetailsViewModel : ViewModelBase
 
         IReadOnlyList<NoteTrack>? tracks = text is null ? null : UltraStarParser.ParseNotes(text);
         FileSystemExistence fs = new();
-        Fields = FieldsOf(song);
+        Fields = [.. FieldsOf(song), .. DatesOf(song)];
         Summary = tracks is { Count: > 0 } ? SummaryOf(song, tracks, text!) : [];
         Files = Row.IsUsdb ? [] : FilesOf(song, fs);
         // A USDB song's problems are about its text only; it has no local files to miss.
@@ -270,6 +270,30 @@ public sealed partial class SongDetailsViewModel : ViewModelBase
         Add(L.T("details.field_usdb_id"), s.UsdbId?.ToString(inv));
         Add(L.T("details.field_usdb_views"), s.UsdbViews is { } v ? $"{v.ToString("N0", inv)}{(s.Stars is { } n and > 0 ? "  " + new string('★', n) : "")}" : null);
         return f;
+    }
+
+    // When the song came and last changed: the txt file's dates (a copied file is "created" when it was copied), or
+    // USDB's last change (the catalog knows no creation date). In the app's language, local time.
+    private static IEnumerable<DetailField> DatesOf(Song s)
+    {
+        CultureInfo culture = Translations.Instance.Culture;
+        if (s.UsdbId is not null)
+        {
+            if (s.UsdbMtime is { } mtime)
+            {
+                yield return new(L.T("details.field_usdb_changed"), DateTimeOffset.FromUnixTimeSeconds(mtime).LocalDateTime.ToString("g", culture));
+            }
+
+            yield break;
+        }
+
+        if (s.TxtPath is not { } path || !File.Exists(path))
+        {
+            yield break;
+        }
+
+        yield return new(L.T("details.field_created"), File.GetCreationTime(path).ToString("g", culture));
+        yield return new(L.T("details.field_changed"), File.GetLastWriteTime(path).ToString("g", culture));
     }
 
     private static IReadOnlyList<DetailField> SummaryOf(Song song, IReadOnlyList<NoteTrack> tracks, string text)
