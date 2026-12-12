@@ -20,7 +20,7 @@ public sealed class SqliteSongRepositoryTests : IDisposable
     {
         Id = id, SourceId = source, Title = "Title " + id, Artist = "Artist", Bpm = 300.5, GapMs = 16528,
         Year = 1999, Language = "English", TxtPath = "/x/" + id + ".txt", AudioPath = "/x/a.mp3", YouTubeId = "dQw4w9WgXcQ", VideoGapSec = 19.5, EndMs = 120000,
-        IsDuet = true,
+        IsDuet = true, UpdatedUnixSec = 1_700_000_000,
     };
 
     private static Dictionary<string, FileStamp> Stamps(params Song[] songs)
@@ -57,6 +57,29 @@ public sealed class SqliteSongRepositoryTests : IDisposable
         KeyValuePair<string, FileStamp> stamp = Assert.Single(repo.FileStamps("s1"));
         Assert.Equal("/x/a.txt", stamp.Key);
         Assert.Equal(new FileStamp(-1, -1), stamp.Value);
+    }
+
+    [Fact]
+    public void Version3Library_TakesUpdatedFromTheRememberedFileTimes()
+    {
+        string db = Path.Combine(_dir, "lib.db");
+        using (SqliteSongRepository repo = new(db))
+        {
+            Add(repo, "s1", Song("s1::a") with { UpdatedUnixSec = null });
+        }
+
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        using (Microsoft.Data.Sqlite.SqliteConnection c = new($"Data Source={db}"))
+        {
+            c.Open();
+            using Microsoft.Data.Sqlite.SqliteCommand cmd = c.CreateCommand();
+            cmd.CommandText = $"ALTER TABLE songs DROP COLUMN updated_unix_sec; UPDATE song_files SET mtime = {FolderSync.Ticks(1_600_000_000)}; PRAGMA user_version=3;";
+            cmd.ExecuteNonQuery();
+        }
+
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        using SqliteSongRepository again = new(db);
+        Assert.Equal(1_600_000_000, Assert.Single(again.GetAll()).UpdatedUnixSec);
     }
 
     [Fact]
@@ -153,8 +176,11 @@ public sealed class SqliteSongRepositoryTests : IDisposable
         string one = Path.Combine(folder, "one.txt"), two = Path.Combine(folder, "two.txt");
         await File.WriteAllTextAsync(one, "#TITLE:One\n#ARTIST:A\n#MP3:a.mp3\n: 0 1 0 la\nE\n");
         await File.WriteAllTextAsync(two, "#TITLE:Two\n#ARTIST:A\n#MP3:a.mp3\n: 0 1 0 la\nE\n");
+        File.SetLastWriteTimeUtc(one, new DateTime(2001, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         LocalFolderScanner scanner = new(NullLogger<LocalFolderScanner>.Instance);
         LocalFolderScanner.Changes first = (await scanner.CheckAsync("src", folder, new Dictionary<string, FileStamp>()))!;
+        // A folder's first check: each song at its file's own time.
+        Assert.Equal(new DateTimeOffset(2001, 1, 1, 0, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds(), first.Songs.Single(x => x.Title == "One").UpdatedUnixSec);
 
         await File.WriteAllTextAsync(two, "#TITLE:Two edited\n#ARTIST:A\n#MP3:a.mp3\n: 0 1 0 la\nE\n");
         File.SetLastWriteTimeUtc(two, DateTime.UtcNow.AddMinutes(1));
@@ -164,6 +190,8 @@ public sealed class SqliteSongRepositoryTests : IDisposable
         Assert.Equal([two], second.ReadPaths);
         Assert.Equal("Two edited", Assert.Single(second.Songs).Title);
         Assert.Equal([one], second.RemovedPaths);
+        // The corrected file counts as updated now (not at its own, later change time).
+        Assert.InRange(second.Songs[0].UpdatedUnixSec!.Value, DateTimeOffset.UtcNow.AddMinutes(-1).ToUnixTimeSeconds(), DateTimeOffset.UtcNow.ToUnixTimeSeconds());
     }
 
     [Fact]

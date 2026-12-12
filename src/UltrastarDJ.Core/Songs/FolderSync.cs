@@ -21,4 +21,21 @@ public static class FolderSync
         removed.Sort(StringComparer.Ordinal);
         return new Plan(toRead, removed);
     }
+
+    /// <summary>The library has checked this folder before (at least one file with a real stamp).</summary>
+    public static bool IsKnown(IReadOnlyDictionary<string, FileStamp> known) => known.Values.Any(s => s.Size >= 0);
+
+    /// <summary>
+    /// When a song just read from its file counts as updated (the library's "Updated" column, Unix seconds). In a
+    /// folder checked before, a new or changed file came in or was corrected now (a copied-in file keeps an old change
+    /// time). On a folder's first check, or for a file never stamped (a library from before), the file's own change
+    /// time: a newly added folder sorts by its files' dates instead of all "today".
+    /// </summary>
+    public static long UpdatedUnixSec(FileStamp onDisk, FileStamp? was, bool folderKnown, long nowUnixSec)
+        => folderKnown && was is not { Size: < 0 }
+            ? nowUnixSec
+            : Math.Min(nowUnixSec, (onDisk.LastWriteTicks - DateTime.UnixEpoch.Ticks) / TimeSpan.TicksPerSecond);
+
+    /// <summary>UTC ticks of a Unix time (tests, and stamps built from one).</summary>
+    public static long Ticks(long unixSec) => DateTime.UnixEpoch.Ticks + unixSec * TimeSpan.TicksPerSecond;
 }

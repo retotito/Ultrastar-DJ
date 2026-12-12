@@ -14,8 +14,8 @@ namespace UltrastarDJ.Infrastructure.Library;
 public sealed class SqliteSongRepository : ISongRepository, IDisposable
 {
     // 2: is_duet. 3: song_files (an older library has none, so the first quick check reads every file once — which also
-    // finds the duets a version-1 library never checked).
-    private const int SchemaVersion = 3;
+    // finds the duets a version-1 library never checked). 4: updated_unix_sec (from the remembered file times).
+    private const int SchemaVersion = 4;
     private readonly string _connectionString;
     private readonly Lock _writeLock = new();
 
@@ -46,6 +46,15 @@ public sealed class SqliteSongRepository : ISongRepository, IDisposable
         if (version is 1 or 2)
         {
             c.Execute(FilesSchema);
+        }
+
+        if (version is >= 1 and < 4)
+        {
+            c.Execute($"""
+                ALTER TABLE songs ADD COLUMN updated_unix_sec INTEGER;
+                UPDATE songs SET updated_unix_sec = (SELECT (f.mtime - {DateTime.UnixEpoch.Ticks}) / {TimeSpan.TicksPerSecond} FROM song_files f
+                    WHERE f.source_id = songs.source_id AND f.txt_path = songs.txt_path AND f.mtime >= 0);
+                """);
         }
 
         if (version < SchemaVersion)
@@ -88,7 +97,8 @@ public sealed class SqliteSongRepository : ISongRepository, IDisposable
             end_ms REAL,
             usdb_id INTEGER,
             usdb_views INTEGER,
-            is_duet INTEGER NOT NULL DEFAULT 0
+            is_duet INTEGER NOT NULL DEFAULT 0,
+            updated_unix_sec INTEGER
         );
         CREATE INDEX IF NOT EXISTS ix_songs_source ON songs(source_id);
         CREATE INDEX IF NOT EXISTS ix_songs_artist_title ON songs(artist COLLATE NOCASE, title COLLATE NOCASE);
@@ -122,9 +132,9 @@ public sealed class SqliteSongRepository : ISongRepository, IDisposable
             c.Execute(
                 """
                 INSERT OR REPLACE INTO songs (id, source_id, title, artist, bpm, gap_ms, year, language, genre, edition, creator,
-                    txt_path, audio_path, video_path, cover_path, background_path, youtube_id, video_gap_sec, start_sec, end_ms, usdb_id, usdb_views, is_duet)
+                    txt_path, audio_path, video_path, cover_path, background_path, youtube_id, video_gap_sec, start_sec, end_ms, usdb_id, usdb_views, is_duet, updated_unix_sec)
                 VALUES (@Id, @SourceId, @Title, @Artist, @Bpm, @GapMs, @Year, @Language, @Genre, @Edition, @Creator,
-                    @TxtPath, @AudioPath, @VideoPath, @CoverPath, @BackgroundPath, @YouTubeId, @VideoGapSec, @StartSec, @EndMs, @UsdbId, @UsdbViews, @IsDuet)
+                    @TxtPath, @AudioPath, @VideoPath, @CoverPath, @BackgroundPath, @YouTubeId, @VideoGapSec, @StartSec, @EndMs, @UsdbId, @UsdbViews, @IsDuet, @UpdatedUnixSec)
                 """,
                 songs.Select(Row.From), tx);
             c.Execute("DELETE FROM song_files WHERE source_id = @sourceId", new { sourceId }, tx);
@@ -193,6 +203,7 @@ public sealed class SqliteSongRepository : ISongRepository, IDisposable
         public int? UsdbId { get; set; }
         public int? UsdbViews { get; set; }
         public bool IsDuet { get; set; }
+        public long? UpdatedUnixSec { get; set; }
 
         public static Row From(Song s) => new()
         {
@@ -200,6 +211,7 @@ public sealed class SqliteSongRepository : ISongRepository, IDisposable
             Language = s.Language, Genre = s.Genre, Edition = s.Edition, Creator = s.Creator, TxtPath = s.TxtPath,
             AudioPath = s.AudioPath, VideoPath = s.VideoPath, CoverPath = s.CoverPath, BackgroundPath = s.BackgroundPath,
             YouTubeId = s.YouTubeId, VideoGapSec = s.VideoGapSec, StartSec = s.StartSec, EndMs = s.EndMs, UsdbId = s.UsdbId, UsdbViews = s.UsdbViews, IsDuet = s.IsDuet,
+            UpdatedUnixSec = s.UpdatedUnixSec,
         };
 
         public Song ToSong() => new()
@@ -208,6 +220,7 @@ public sealed class SqliteSongRepository : ISongRepository, IDisposable
             Language = Language, Genre = Genre, Edition = Edition, Creator = Creator, TxtPath = TxtPath,
             AudioPath = AudioPath, VideoPath = VideoPath, CoverPath = CoverPath, BackgroundPath = BackgroundPath,
             YouTubeId = YouTubeId, VideoGapSec = VideoGapSec, StartSec = StartSec, EndMs = EndMs, UsdbId = UsdbId, UsdbViews = UsdbViews, IsDuet = IsDuet,
+            UpdatedUnixSec = UpdatedUnixSec,
         };
     }
 }

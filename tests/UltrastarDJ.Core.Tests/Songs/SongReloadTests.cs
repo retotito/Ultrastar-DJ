@@ -13,12 +13,13 @@ public class SongReloadTests
     [Fact]
     public void Reload_TakesTheFilesHeadersAndNotes_AndKeepsTheRowsId()
     {
-        Song row = Row() with { Id = "src::old-id" };
+        Song row = Row() with { Id = "src::old-id", UpdatedUnixSec = 1234 };
         string edited = Txt.Replace("#GAP:1000", "#GAP:1660").Replace("#BPM:300", "#BPM:650").Replace(": 0 4 60 la", ": 0 4 60 la\n: 8 2 62 li");
 
         Song fresh = UltraStarParser.Reload(row, edited)!;
 
         Assert.Equal("src::old-id", fresh.Id);
+        Assert.Equal(1234, fresh.UpdatedUnixSec);
         Assert.Equal(1660, fresh.GapMs);
         Assert.Equal(650, fresh.Bpm);
         Assert.Equal(2, Assert.Single(fresh.Notes!).Lines.Sum(l => l.Notes.Count));

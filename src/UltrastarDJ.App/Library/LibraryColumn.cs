@@ -19,6 +19,7 @@ public enum LibraryColumn
     Creator,
     Bpm,
     Rating,
+    Updated,
     Source,
     Media,
 }
@@ -50,6 +51,8 @@ public static class LibraryColumns
         LibraryColumn.Creator => new GridLength(130),
         LibraryColumn.Bpm => new GridLength(60),
         LibraryColumn.Rating => new GridLength(70),
+        // "11. Dez. 2026", "2026年12月11日".
+        LibraryColumn.Updated => new GridLength(110),
         LibraryColumn.Source => new GridLength(90),
         LibraryColumn.Media => new GridLength(60),
         _ => new GridLength(100),
@@ -68,6 +71,7 @@ public static class LibraryColumns
         LibraryColumn.Creator => SongSort.Creator,
         LibraryColumn.Bpm => SongSort.Bpm,
         LibraryColumn.Rating => SongSort.Rating,
+        LibraryColumn.Updated => SongSort.Updated,
         LibraryColumn.Source => SongSort.Source,
         _ => null,
     };

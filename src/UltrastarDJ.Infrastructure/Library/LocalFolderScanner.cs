@@ -44,6 +44,8 @@ public sealed class LocalFolderScanner(ILogger<LocalFolderScanner> log)
             }
 
             FolderSync.Plan plan = FolderSync.Compare(onDisk, known);
+            bool folderKnown = FolderSync.IsKnown(known);
+            long nowUnixSec = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             List<Song> songs = [];
             int read = 0;
             progress?.Report(new Progress(plan.ToRead.Count, 0));
@@ -55,7 +57,8 @@ public sealed class LocalFolderScanner(ILogger<LocalFolderScanner> log)
                 {
                     if (UltraStarParser.ParseSong(txt, sourceId, File.ReadAllText(txt)) is { } song)
                     {
-                        songs.Add(song);
+                        FileStamp? was = known.TryGetValue(txt, out FileStamp k) ? k : null;
+                        songs.Add(song with { UpdatedUnixSec = FolderSync.UpdatedUnixSec(onDisk[txt], was, folderKnown, nowUnixSec) });
                     }
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

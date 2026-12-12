@@ -1012,6 +1012,15 @@ the song in memory, and loading read only the notes, not GAP / BPM, from the fil
       adding and deleting songs; app start with a changed folder; a deleted txt in the queue; an external drive with
       2000+ songs picks up a new song quickly at start
 
+## Sprint 42 — What came in, what was corrected  *(done)*
+
+- [x] Details: Created / Changed of the txt, "Changed on USDB" for USDB songs
+- [x] Library column "Updated": came into the library or corrected (USDB change; local: quick check), newest first
+      on the first click (tested)
+- [x] Dates with the month as a word ("11 Dec 2026"): .NET sees only the system language, so "12/11/2026" (US order)
+      read as 12 November on a Mac in English with region Switzerland
+- [x] Verified live: a song uploaded to USDB the day before shows its USDB date, newest first
+
 ---
 
 ## Later / ideas

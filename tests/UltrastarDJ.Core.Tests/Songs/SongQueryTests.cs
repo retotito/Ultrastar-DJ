@@ -82,6 +82,14 @@ public class SongQueryTests
     }
 
     [Fact]
+    public void Apply_SortByUpdated_NewestFirstWhenDescending()
+    {
+        Song[] songs = [S("Old", "X", "a") with { UpdatedUnixSec = 100 }, S("None", "Y", "a"), S("New", "Z", "a") with { UpdatedUnixSec = 300 }];
+
+        Assert.Equal(["New", "Old", "None"], new SongQuery { SortBy = SongSort.Updated, Descending = true }.Apply(songs, id => Labels[id]).Select(s => s.Title));
+    }
+
+    [Fact]
     public void Apply_SortByYear_MissingYearFirst()
     {
         Song[] songs = [S("New", "X", "a", 2010), S("None", "Y", "a"), S("Old", "Z", "a", 1970)];

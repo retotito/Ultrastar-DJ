@@ -83,6 +83,9 @@ public sealed class LibraryTableLayout : ObservableObject
     public bool ShowRating => _visible.Contains(LibraryColumn.Rating);
     public GridLength RatingWidth => WidthOf(LibraryColumn.Rating);
 
+    public bool ShowUpdated => _visible.Contains(LibraryColumn.Updated);
+    public GridLength UpdatedWidth => WidthOf(LibraryColumn.Updated);
+
     public bool ShowSource => _visible.Contains(LibraryColumn.Source);
     public GridLength SourceWidth => WidthOf(LibraryColumn.Source);
 

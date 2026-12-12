@@ -34,4 +34,9 @@ public class DuetDetectionTests
     [InlineData("Duet for one", false)]
     public void UsdbSong_MarkedDuetInTheTitle(string title, bool duet)
         => Assert.Equal(duet, new UsdbCatalogEntry { SongId = 1, Title = title, Artist = "A" }.ToSong().IsDuet);
+
+    // A USDB song is updated when USDB last changed it: new songs and corrections both carry a fresh date.
+    [Fact]
+    public void UsdbSong_UpdatedIsTheUsdbChange()
+        => Assert.Equal(1_700_000_000, new UsdbCatalogEntry { SongId = 1, Title = "T", Artist = "A", UsdbMtime = 1_700_000_000 }.ToSong().UpdatedUnixSec);
 }

@@ -38,6 +38,14 @@ public sealed record LibraryRow(Song Song, string Source, bool IsAvailable, Load
     /// <summary>The file's #BPM; USDB catalog entries without a txt yet have none.</summary>
     public string Bpm => Song.Bpm > 0 ? Song.Bpm.ToString("0", System.Globalization.CultureInfo.InvariantCulture) : "—";
     public bool IsUsdb => Song.UsdbId is not null;
+    /// <summary>
+    /// When the song came into the library or was corrected: the date with the month as a word ("11 Dec 2026"), the
+    /// time in the tooltip. Never "12/11/2026": .NET sees only the system language, not the region (macOS en-US with
+    /// region Switzerland), so day and month could swap.
+    /// </summary>
+    public string Updated => UpdatedLocal is { } d ? L.F("date.short", d) : "—";
+    public string? UpdatedTip => UpdatedLocal is { } d ? L.F("date.time", d) : null;
+    private DateTime? UpdatedLocal => Song.UpdatedUnixSec is { } sec ? DateTimeOffset.FromUnixTimeSeconds(sec).LocalDateTime : null;
     public bool HasLocalAudio => Song.HasLocalAudio;
     public bool HasLocalVideo => Song.HasLocalVideo;
     /// <summary>USDB songs always play from YouTube; the id is only known once the txt is fetched.</summary>
@@ -230,6 +238,7 @@ public sealed partial class LibraryViewModel : ViewModelBase
     public string EditionHeader => L.T("column.edition") + SortIndicator(SongSort.Edition);
     public string CreatorHeader => L.T("column.creator") + SortIndicator(SongSort.Creator);
     public string BpmHeader => L.T("column.bpm") + SortIndicator(SongSort.Bpm);
+    public string UpdatedHeader => L.T("column.updated") + SortIndicator(SongSort.Updated);
 
     /// <summary>Column widths and visibility (Layout panel).</summary>
     public LibraryTableLayout Table { get; }
@@ -244,7 +253,8 @@ public sealed partial class LibraryViewModel : ViewModelBase
         else
         {
             Sort = column;
-            Descending = false;
+            // A date is wanted newest first ("what came in?").
+            Descending = column == SongSort.Updated;
         }
 
         OnPropertyChanged(nameof(ArtistHeader));
@@ -257,6 +267,7 @@ public sealed partial class LibraryViewModel : ViewModelBase
         OnPropertyChanged(nameof(EditionHeader));
         OnPropertyChanged(nameof(CreatorHeader));
         OnPropertyChanged(nameof(BpmHeader));
+        OnPropertyChanged(nameof(UpdatedHeader));
         Refresh();
     }
 

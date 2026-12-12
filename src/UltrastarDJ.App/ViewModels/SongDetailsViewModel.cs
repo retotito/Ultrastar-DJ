@@ -273,15 +273,14 @@ public sealed partial class SongDetailsViewModel : ViewModelBase
     }
 
     // When the song came and last changed: the txt file's dates (a copied file is "created" when it was copied), or
-    // USDB's last change (the catalog knows no creation date). In the app's language, local time.
+    // USDB's last change (the catalog knows no creation date). Local time, the month as a word (see LibraryRow.Updated).
     private static IEnumerable<DetailField> DatesOf(Song s)
     {
-        CultureInfo culture = Translations.Instance.Culture;
         if (s.UsdbId is not null)
         {
             if (s.UsdbMtime is { } mtime)
             {
-                yield return new(L.T("details.field_usdb_changed"), DateTimeOffset.FromUnixTimeSeconds(mtime).LocalDateTime.ToString("g", culture));
+                yield return new(L.T("details.field_usdb_changed"), L.F("date.time", DateTimeOffset.FromUnixTimeSeconds(mtime).LocalDateTime));
             }
 
             yield break;
@@ -292,8 +291,8 @@ public sealed partial class SongDetailsViewModel : ViewModelBase
             yield break;
         }
 
-        yield return new(L.T("details.field_created"), File.GetCreationTime(path).ToString("g", culture));
-        yield return new(L.T("details.field_changed"), File.GetLastWriteTime(path).ToString("g", culture));
+        yield return new(L.T("details.field_created"), L.F("date.time", File.GetCreationTime(path)));
+        yield return new(L.T("details.field_changed"), L.F("date.time", File.GetLastWriteTime(path)));
     }
 
     private static IReadOnlyList<DetailField> SummaryOf(Song song, IReadOnlyList<NoteTrack> tracks, string text)

@@ -206,6 +206,7 @@
             <ColumnDefinition Width="{Binding Table.CreatorWidth}" />
             <ColumnDefinition Width="{Binding Table.BpmWidth}" />
             <ColumnDefinition Width="{Binding Table.RatingWidth}" />
+            <ColumnDefinition Width="{Binding Table.UpdatedWidth}" />
             <ColumnDefinition Width="{Binding Table.SourceWidth}" />
             <ColumnDefinition Width="{Binding Table.MediaWidth}" />
             <ColumnDefinition Width="{Binding Table.ActionsWidth}" />
@@ -219,8 +220,9 @@
           <Button Grid.Column="6" Classes="header" IsVisible="{Binding Table.ShowCreator}" Command="{Binding SortByCommand}" CommandParameter="{x:Static core:SongSort.Creator}"><TextBlock Classes="label" Text="{Binding CreatorHeader}" TextTrimming="CharacterEllipsis" /></Button>
           <Button Grid.Column="7" Classes="header" IsVisible="{Binding Table.ShowBpm}" Command="{Binding SortByCommand}" CommandParameter="{x:Static core:SongSort.Bpm}"><TextBlock Classes="label" Text="{Binding BpmHeader}" TextTrimming="CharacterEllipsis" /></Button>
           <Button Grid.Column="8" Classes="header" IsVisible="{Binding Table.ShowRating}" Command="{Binding SortByCommand}" CommandParameter="{x:Static core:SongSort.Rating}"><TextBlock Classes="label" Text="{Binding RatingHeader}" TextTrimming="CharacterEllipsis" /></Button>
-          <Button Grid.Column="9" Classes="header" IsVisible="{Binding Table.ShowSource}" Command="{Binding SortByCommand}" CommandParameter="{x:Static core:SongSort.Source}"><TextBlock Classes="label" Text="{Binding SourceHeader}" TextTrimming="CharacterEllipsis" /></Button>
-          <TextBlock Grid.Column="10" Classes="label" Text="{l:T library.media}" IsVisible="{Binding Table.ShowMedia}" />
+          <Button Grid.Column="9" Classes="header" IsVisible="{Binding Table.ShowUpdated}" Command="{Binding SortByCommand}" CommandParameter="{x:Static core:SongSort.Updated}" ToolTip.Tip="{l:T column.updated_tip}"><TextBlock Classes="label" Text="{Binding UpdatedHeader}" TextTrimming="CharacterEllipsis" /></Button>
+          <Button Grid.Column="10" Classes="header" IsVisible="{Binding Table.ShowSource}" Command="{Binding SortByCommand}" CommandParameter="{x:Static core:SongSort.Source}"><TextBlock Classes="label" Text="{Binding SourceHeader}" TextTrimming="CharacterEllipsis" /></Button>
+          <TextBlock Grid.Column="11" Classes="label" Text="{l:T library.media}" IsVisible="{Binding Table.ShowMedia}" />
         </Grid>
 
         <ListBox Grid.Row="1" x:Name="SongList" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
@@ -244,6 +246,7 @@
                   <ColumnDefinition Width="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).Table.CreatorWidth}" />
                   <ColumnDefinition Width="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).Table.BpmWidth}" />
                   <ColumnDefinition Width="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).Table.RatingWidth}" />
+                  <ColumnDefinition Width="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).Table.UpdatedWidth}" />
                   <ColumnDefinition Width="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).Table.SourceWidth}" />
                   <ColumnDefinition Width="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).Table.MediaWidth}" />
                   <ColumnDefinition Width="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).Table.ActionsWidth}" />
@@ -311,7 +314,9 @@
                            IsVisible="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).Table.ShowBpm}" />
                 <TextBlock Grid.Column="8" Text="{Binding Stars}" Classes="muted" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"
                            IsVisible="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).Table.ShowRating}" />
-                <Border Grid.Column="9" IsVisible="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).Table.ShowSource}" Background="{DynamicResource BrushSecondaryContainer}" CornerRadius="{StaticResource RadiusFull}" Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                <TextBlock Grid.Column="9" Text="{Binding Updated}" ToolTip.Tip="{Binding UpdatedTip}" Classes="muted" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"
+                           IsVisible="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).Table.ShowUpdated}" />
+                <Border Grid.Column="10" IsVisible="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).Table.ShowSource}" Background="{DynamicResource BrushSecondaryContainer}" CornerRadius="{StaticResource RadiusFull}" Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center"
                         Classes.usdb="{Binding IsUsdb}">
                   <Border.Styles>
                     <Style Selector="TextBlock">
@@ -326,12 +331,12 @@
                   </Border.Styles>
                   <TextBlock Text="{Binding Source}" FontSize="{StaticResource TextXs}" TextTrimming="CharacterEllipsis" MaxWidth="70" />
                 </Border>
-                <StackPanel Grid.Column="10" IsVisible="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).Table.ShowMedia}" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                <StackPanel Grid.Column="11" IsVisible="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).Table.ShowMedia}" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
                   <c:Icon Glyph="music_note" FontSize="{StaticResource IconSm}" IsVisible="{Binding HasLocalAudio}" ToolTip.Tip="{l:T library.local_audio}" />
                   <c:Icon Glyph="movie" FontSize="{StaticResource IconSm}" IsVisible="{Binding HasLocalVideo}" ToolTip.Tip="{l:T library.local_video}" />
                   <c:Icon Glyph="smart_display" FontSize="{StaticResource IconSm}" IsVisible="{Binding HasYouTube}" ToolTip.Tip="YouTube" />
                 </StackPanel>
-                <Button Grid.Column="11" Classes="sidebar" Width="28" Height="28" ToolTip.Tip="{l:T library.actions}">
+                <Button Grid.Column="12" Classes="sidebar" Width="28" Height="28" ToolTip.Tip="{l:T library.actions}">
                   <Button.Flyout>
                     <MenuFlyout>
                       <MenuItem Header="{l:T library.preview}" InputGesture="Enter" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).PreviewCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding UnavailableTip}" ToolTip.ShowOnDisabled="True">

@@ -38,5 +38,6 @@ public sealed record UsdbCatalogEntry
         Creator = Creator,
         UsdbViews = Views,
         UsdbMtime = UsdbMtime,
+        UpdatedUnixSec = UsdbMtime,
     };
 }

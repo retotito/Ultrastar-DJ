@@ -268,7 +268,7 @@ public static class UltraStarParser
     /// </summary>
     public static Song? Reload(Song row, string text)
         => row.TxtPath is { } txtPath && ParseSong(txtPath, row.SourceId, text) is { } fresh
-            ? fresh with { Id = row.Id, Notes = ParseNotes(text) }
+            ? fresh with { Id = row.Id, UpdatedUnixSec = row.UpdatedUnixSec, Notes = ParseNotes(text) }
             : null;
 
     private static bool TryParseNoteLine(string line, out int start, out int length, out int pitch, out string syllable)

@@ -87,6 +87,11 @@ public sealed record Song
     /// </summary>
     public bool IsDuet { get; init; }
     public int? UsdbViews { get; init; }
+    /// <summary>
+    /// When the song came into the library or was last corrected (Unix seconds; the "Updated" column): USDB's last
+    /// change, or for a local file see <see cref="FolderSync.UpdatedUnixSec"/>. Null: not known (sorts oldest).
+    /// </summary>
+    public long? UpdatedUnixSec { get; init; }
     /// <summary>When the song last changed on USDB (Unix seconds, from the catalog). Newer than a cached text → refetch.</summary>
     public long? UsdbMtime { get; init; }
 

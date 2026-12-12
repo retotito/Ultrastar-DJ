@@ -36,4 +36,31 @@ public class FolderSyncTests
     [Fact]
     public void NothingKnownYet_EverythingIsRead()
         => Assert.Equal(["/a.txt", "/b.txt"], FolderSync.Compare(Files(("/b.txt", 1, 1), ("/a.txt", 1, 1)), Files()).ToRead);
+
+    // "Updated" column: when a song came into the library or was corrected.
+    private const long Now = 1_800_000_000;
+    private static readonly FileStamp OnDisk = new(10, FolderSync.Ticks(1_700_000_000));
+
+    [Fact]
+    public void Updated_NewFileInAKnownFolder_IsNow() => Assert.Equal(Now, FolderSync.UpdatedUnixSec(OnDisk, null, folderKnown: true, Now));
+
+    [Fact]
+    public void Updated_ChangedFile_IsNow() => Assert.Equal(Now, FolderSync.UpdatedUnixSec(OnDisk, new FileStamp(9, 1), folderKnown: true, Now));
+
+    [Fact]
+    public void Updated_FirstCheckOfAFolder_IsTheFilesOwnTime() => Assert.Equal(1_700_000_000, FolderSync.UpdatedUnixSec(OnDisk, null, folderKnown: false, Now));
+
+    [Fact]
+    public void Updated_FileNeverStamped_IsTheFilesOwnTime() => Assert.Equal(1_700_000_000, FolderSync.UpdatedUnixSec(OnDisk, new FileStamp(-1, -1), folderKnown: true, Now));
+
+    [Fact]
+    public void Updated_FileTimeInTheFuture_IsNow() => Assert.Equal(Now, FolderSync.UpdatedUnixSec(new FileStamp(1, FolderSync.Ticks(Now + 999)), null, folderKnown: false, Now));
+
+    [Fact]
+    public void FolderKnown_OnlyWithRealStamps()
+    {
+        Assert.False(FolderSync.IsKnown(Files()));
+        Assert.False(FolderSync.IsKnown(Files(("/a.txt", -1, -1))));
+        Assert.True(FolderSync.IsKnown(Files(("/a.txt", -1, -1), ("/b.txt", 3, 4))));
+    }
 }
