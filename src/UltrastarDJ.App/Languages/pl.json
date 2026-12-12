@@ -631,7 +631,7 @@
   "sources.connect": "Połącz",
   "sources.disconnect": "Rozłącz",
   "sources.disconnect_remove_usdb_songs": "Rozłącz i usuń piosenki z USDB z biblioteki",
-  "sources.download_whole_catalog_again": "Pobierz cały katalog od nowa",
+  "sources.download_whole_catalog_again": "Napraw listę piosenek: ponownie pobiera dane wszystkich piosenek z USDB (kilka minut). Potrzebne tylko, gdy piosenek brakuje lub wydają się nieaktualne; na co dzień wystarczy Synchronizuj. Teksty nie są pobierane.",
   "sources.downloads_every_song_text": "Powoli pobiera tekst każdej piosenki (co 1,5 s, by nie obciążać serwera USDB), gdy aplikacja jest otwarta — po ponownym uruchomieniu kontynuuje od miejsca przerwania. Po synchronizacji pobiera tylko nowe i zmienione piosenki.",
   "sources.downloads_texts_your_favourite": "Pobiera w tle teksty Twoich ulubionych piosenek z USDB",
   "sources.each_song_s_text": "Tekst każdej piosenki zostaje zachowany po jej wczytaniu (jak dotąd)",

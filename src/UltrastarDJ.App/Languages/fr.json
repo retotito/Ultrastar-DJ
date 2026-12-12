@@ -631,7 +631,7 @@
   "sources.connect": "Connexion",
   "sources.disconnect": "Déconnecter",
   "sources.disconnect_remove_usdb_songs": "Se déconnecter et retirer les chansons USDB de la bibliothèque",
-  "sources.download_whole_catalog_again": "Retélécharger tout le catalogue",
+  "sources.download_whole_catalog_again": "Réparer la liste des chansons : retélécharge les infos de toutes les chansons USDB (quelques minutes). Utile seulement si des chansons semblent manquer ou être périmées ; au quotidien, Synchro suffit. Les paroles ne sont pas téléchargées.",
   "sources.downloads_every_song_text": "Télécharge lentement chaque texte (un toutes les 1,5 s, pour ménager le serveur d'USDB) tant que l'app est ouverte — reprend là où il s'était arrêté après un redémarrage. Après une synchro, seules les chansons nouvelles et modifiées sont récupérées.",
   "sources.downloads_texts_your_favourite": "Télécharge en arrière-plan les textes de vos chansons USDB favorites",
   "sources.each_song_s_text": "Le texte de chaque chanson est gardé dès qu'elle a été chargée (comme avant)",

@@ -631,7 +631,7 @@
   "sources.connect": "Connetti",
   "sources.disconnect": "Disconnetti",
   "sources.disconnect_remove_usdb_songs": "Disconnetti e rimuovi i brani USDB dalla libreria",
-  "sources.download_whole_catalog_again": "Scarica di nuovo tutto il catalogo",
+  "sources.download_whole_catalog_again": "Ripara l'elenco dei brani: riscarica i dati di tutti i brani USDB (alcuni minuti). Serve solo se mancano brani o sembrano non aggiornati; di solito basta Sincronizza. I testi non vengono scaricati.",
   "sources.downloads_every_song_text": "Scarica lentamente ogni testo (uno ogni 1,5 s, per non sovraccaricare il server di USDB) mentre l'app è aperta — dopo un riavvio riprende da dove si era fermato. Dopo una sincronizzazione scarica solo i brani nuovi e modificati.",
   "sources.downloads_texts_your_favourite": "Scarica in background i testi dei tuoi brani USDB preferiti",
   "sources.each_song_s_text": "Il testo di ogni brano viene conservato dopo il primo caricamento (come prima)",

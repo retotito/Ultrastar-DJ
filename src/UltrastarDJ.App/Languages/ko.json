@@ -631,7 +631,7 @@
   "sources.connect": "연결",
   "sources.disconnect": "연결 해제",
   "sources.disconnect_remove_usdb_songs": "연결을 끊고 USDB 곡을 라이브러리에서 제거",
-  "sources.download_whole_catalog_again": "전체 카탈로그 다시 받기",
+  "sources.download_whole_catalog_again": "노래 목록 복구: USDB의 모든 노래 정보를 다시 내려받습니다(몇 분). 노래가 빠졌거나 오래된 것 같을 때만 필요하며, 평소에는 동기화로 충분합니다. 가사는 내려받지 않습니다.",
   "sources.downloads_every_song_text": "앱이 열려 있는 동안 모든 곡 텍스트를 천천히 내려받습니다 (USDB 서버 부담을 줄이려고 1.5초에 한 곡) — 다시 실행하면 이어서 받습니다. 동기화 후에는 새 곡과 바뀐 곡만 가져옵니다.",
   "sources.downloads_texts_your_favourite": "즐겨찾기한 USDB 곡의 텍스트를 백그라운드로 내려받습니다",
   "sources.each_song_s_text": "한 번 불러온 곡의 텍스트를 보관합니다 (기존과 같음)",

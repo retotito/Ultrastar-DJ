@@ -631,7 +631,7 @@
   "sources.connect": "接続",
   "sources.disconnect": "切断",
   "sources.disconnect_remove_usdb_songs": "切断して USDB の曲をライブラリから削除",
-  "sources.download_whole_catalog_again": "カタログ全体をもう一度ダウンロード",
+  "sources.download_whole_catalog_again": "曲リストを修復：USDBの全曲の情報を再ダウンロードします（数分）。曲が足りない・古いと感じるときだけ必要で、普段は同期で十分です。歌詞はダウンロードされません。",
   "sources.downloads_every_song_text": "アプリを開いている間、すべての曲テキストをゆっくりダウンロード（USDB のサーバーへの負担を抑えるため 1.5 秒に 1 曲）— 再起動後は続きから。同期後は新しい曲と変更された曲だけを取得します。",
   "sources.downloads_texts_your_favourite": "お気に入りの USDB の曲のテキストをバックグラウンドでダウンロード",
   "sources.each_song_s_text": "一度読み込んだ曲のテキストを保持（従来どおり）",

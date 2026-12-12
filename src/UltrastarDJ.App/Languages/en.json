@@ -632,7 +632,7 @@
   "sources.connect": "Connect",
   "sources.disconnect": "Disconnect",
   "sources.disconnect_remove_usdb_songs": "Disconnect and remove USDB songs from the library",
-  "sources.download_whole_catalog_again": "Download the whole catalog again",
+  "sources.download_whole_catalog_again": "Repair the song list: downloads the info of all USDB songs again (a few minutes). Only needed when songs seem missing or out of date; day to day Sync is enough. Song texts are not downloaded.",
   "sources.downloads_every_song_text": "Downloads every song text slowly (one every 1.5 s, to spare USDB's server) while the app is open — it continues where it stopped after a restart. After a sync only new and changed songs are fetched.",
   "sources.downloads_texts_your_favourite": "Downloads the texts of your favourite USDB songs in the background",
   "sources.each_song_s_text": "Each song's text is kept once it was loaded (as before)",

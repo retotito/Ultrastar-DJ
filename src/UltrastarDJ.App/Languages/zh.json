@@ -631,7 +631,7 @@
   "sources.connect": "连接",
   "sources.disconnect": "断开",
   "sources.disconnect_remove_usdb_songs": "断开连接并从曲库移除 USDB 歌曲",
-  "sources.download_whole_catalog_again": "重新下载整个目录",
+  "sources.download_whole_catalog_again": "修复歌曲列表：重新下载所有 USDB 歌曲的信息（几分钟）。只在歌曲似乎缺失或过时时需要，平时同步就够了。不会下载歌词。",
   "sources.downloads_every_song_text": "在应用打开时慢慢下载每首歌的文本（每 1.5 秒一首，以减轻 USDB 服务器负担）— 重启后从中断处继续。同步后只获取新增和更改的歌曲。",
   "sources.downloads_texts_your_favourite": "在后台下载你收藏的 USDB 歌曲的文本",
   "sources.each_song_s_text": "每首歌加载一次后保留其文本（与以前相同）",

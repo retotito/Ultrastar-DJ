@@ -631,7 +631,7 @@
   "sources.connect": "Verbinden",
   "sources.disconnect": "Trennen",
   "sources.disconnect_remove_usdb_songs": "Trennen und USDB-Songs aus der Bibliothek entfernen",
-  "sources.download_whole_catalog_again": "Den ganzen Katalog neu laden",
+  "sources.download_whole_catalog_again": "Songliste reparieren: lädt die Angaben aller USDB-Songs neu herunter (einige Minuten). Nur nötig, wenn Songs fehlen oder veraltet wirken; im Alltag reicht Sync. Liedtexte werden nicht heruntergeladen.",
   "sources.downloads_every_song_text": "Lädt jeden Songtext langsam herunter (einen alle 1,5 s, um den USDB-Server zu schonen), solange die App offen ist — nach einem Neustart geht es dort weiter. Nach einem Sync werden nur neue und geänderte Songs geholt.",
   "sources.downloads_texts_your_favourite": "Lädt die Texte deiner USDB-Favoriten im Hintergrund",
   "sources.each_song_s_text": "Der Text jedes Songs bleibt gespeichert, sobald er geladen wurde (wie bisher)",

@@ -631,7 +631,7 @@
   "sources.connect": "Conectar",
   "sources.disconnect": "Desconectar",
   "sources.disconnect_remove_usdb_songs": "Desconectar y quitar las canciones de USDB de la biblioteca",
-  "sources.download_whole_catalog_again": "Descargar de nuevo todo el catálogo",
+  "sources.download_whole_catalog_again": "Reparar la lista de canciones: vuelve a descargar los datos de todas las canciones de USDB (unos minutos). Solo hace falta si parecen faltar canciones o estar desactualizadas; a diario basta con Sincronizar. No se descargan las letras.",
   "sources.downloads_every_song_text": "Descarga cada texto despacio (uno cada 1,5 s, para no cargar el servidor de USDB) mientras la app está abierta — tras reiniciar sigue donde lo dejó. Después de sincronizar solo descarga las canciones nuevas y cambiadas.",
   "sources.downloads_texts_your_favourite": "Descarga en segundo plano los textos de tus canciones favoritas de USDB",
   "sources.each_song_s_text": "El texto de cada canción se guarda en cuanto se carga (como antes)",
