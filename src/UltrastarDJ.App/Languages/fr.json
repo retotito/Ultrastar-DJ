@@ -99,6 +99,7 @@
   "details.blacklist_tip": "Liste noire : les invités ne voient jamais cette chanson dans le songbook et ne peuvent pas la demander. Elle est masquée dans ta bibliothèque, sauf si Disposition → Afficher les chansons de la liste noire est activé, et la charger dans le Game Player demande d'abord une confirmation.",
   "details.broken": "Défectueuse",
   "details.broken_bad_notes_timing": "Défectueuse (notes ou timing faux) : toujours jouable, mais jamais proposée dans le songbook ; masquée dans la bibliothèque sauf si Disposition → Afficher les chansons défectueuses",
+  "details.clear_note": "Supprimer la note",
   "details.close_esc": "Fermer (Échap)",
   "details.copy": "Copier",
   "details.copy_whole_song_text": "Copier tout le texte de la chanson",

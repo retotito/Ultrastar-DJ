@@ -99,6 +99,7 @@
   "details.blacklist_tip": "Czarna lista: goście nigdy nie widzą tej piosenki w śpiewniku i nie mogą jej zamówić. Jest ukryta w twojej bibliotece, chyba że włączono Układ → Pokaż piosenki z czarnej listy, a wczytanie jej do Game Playera wymaga najpierw potwierdzenia.",
   "details.broken": "Wadliwa",
   "details.broken_bad_notes_timing": "Wadliwa (złe nuty lub timing): nadal działa, ale nigdy nie trafia do śpiewnika; ukryta w bibliotece, chyba że włączono Układ → Pokaż wadliwe piosenki",
+  "details.clear_note": "Usuń notatkę",
   "details.close_esc": "Zamknij (Esc)",
   "details.copy": "Kopiuj",
   "details.copy_whole_song_text": "Skopiuj cały tekst piosenki",

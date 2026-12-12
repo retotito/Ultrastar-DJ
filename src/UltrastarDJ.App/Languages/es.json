@@ -99,6 +99,7 @@
   "details.blacklist_tip": "Lista negra: los invitados nunca ven esta canción en el cancionero ni pueden pedirla. Está oculta en tu biblioteca salvo que Diseño → Mostrar canciones de la lista negra esté activado, y cargarla en el Game Player pide confirmación primero.",
   "details.broken": "Defectuosa",
   "details.broken_bad_notes_timing": "Defectuosa (notas o tiempos mal): se puede seguir tocando, pero nunca se ofrece en el songbook; oculta en la biblioteca salvo con Diseño → Mostrar canciones defectuosas",
+  "details.clear_note": "Borrar la nota",
   "details.close_esc": "Cerrar (Esc)",
   "details.copy": "Copiar",
   "details.copy_whole_song_text": "Copiar todo el texto de la canción",

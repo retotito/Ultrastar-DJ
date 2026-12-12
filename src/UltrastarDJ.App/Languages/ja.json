@@ -99,6 +99,7 @@
   "details.blacklist_tip": "ブラックリスト：ゲストはソングブックでこの曲を見ることもリクエストすることもできません。レイアウト → ブラックリストの曲を表示 がオンでない限りライブラリにも表示されず、ゲームプレイヤーに読み込む前に確認されます。",
   "details.broken": "不具合あり",
   "details.broken_bad_notes_timing": "不具合あり（音符やタイミングが不正確）：再生はできますが、ソングブックには表示されません。レイアウト → 不具合のある曲を表示 がオフのときはライブラリでも非表示",
+  "details.clear_note": "メモを削除",
   "details.close_esc": "閉じる（Esc）",
   "details.copy": "コピー",
   "details.copy_whole_song_text": "曲のテキスト全体をコピー",

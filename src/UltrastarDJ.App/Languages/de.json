@@ -99,6 +99,7 @@
   "details.blacklist_tip": "Blacklist: Gäste sehen diesen Song im Songbook nie und können ihn nicht wünschen. In deiner Bibliothek ist er ausgeblendet, ausser Layout → Songs auf der Blacklist zeigen ist an, und beim Laden in den Game Player wird zuerst nachgefragt.",
   "details.broken": "Fehlerhaft",
   "details.broken_bad_notes_timing": "Fehlerhaft (falsche Noten oder Timing): weiterhin spielbar, aber nie im Songbook angeboten; in der Bibliothek ausgeblendet, ausser unter Layout → Fehlerhafte Songs zeigen",
+  "details.clear_note": "Notiz löschen",
   "details.close_esc": "Schliessen (Esc)",
   "details.copy": "Kopieren",
   "details.copy_whole_song_text": "Den ganzen Songtext kopieren",

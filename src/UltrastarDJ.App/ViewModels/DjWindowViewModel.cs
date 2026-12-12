@@ -85,6 +85,9 @@ public sealed partial class DjWindowViewModel : ViewModelBase
     [ObservableProperty]
     private SongDetailsViewModel? _songDetails;
 
+    // However the popup closes (X, Esc, a click outside, another song): a note still waiting for the typing pause is stored.
+    partial void OnSongDetailsChanged(SongDetailsViewModel? oldValue, SongDetailsViewModel? newValue) => oldValue?.SaveNote();
+
     /// <summary>"Show details" in the dialog: the raw message / stack trace.</summary>
     [ObservableProperty]
     private bool _dialogDetailsShown;

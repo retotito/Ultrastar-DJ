@@ -99,6 +99,7 @@
   "details.blacklist_tip": "Lista nera: gli ospiti non vedono mai questa canzone nel songbook e non possono richiederla. È nascosta nella tua libreria a meno che Layout → Mostra brani nella lista nera sia attivo, e caricarla nel Game Player chiede prima conferma.",
   "details.broken": "Difettoso",
   "details.broken_bad_notes_timing": "Difettoso (note o tempi sbagliati): ancora suonabile, ma mai proposto nel songbook; nascosto nella libreria se non con Layout → Mostra brani difettosi",
+  "details.clear_note": "Elimina la nota",
   "details.close_esc": "Chiudi (Esc)",
   "details.copy": "Copia",
   "details.copy_whole_song_text": "Copia tutto il testo del brano",

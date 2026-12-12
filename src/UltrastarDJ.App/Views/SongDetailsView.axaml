@@ -70,8 +70,17 @@
               </StackPanel>
             </ToggleButton>
           </StackPanel>
-          <TextBox Text="{Binding Note}" IsVisible="{Binding ShowNote}" PlaceholderText="{l:T details.what_wrong_e_g}"
-                   FontSize="{StaticResource TextSm}" Margin="0,4,0,0" MaxWidth="520" HorizontalAlignment="Left" />
+          <!-- The whole width of the column (it shrank to the typed text), long notes wrap; the X deletes the note (with
+               Broken off the field then goes — switching Broken off keeps a written note). -->
+          <Panel Margin="0,4,0,0" IsVisible="{Binding ShowNote}">
+            <TextBox Text="{Binding Note}" PlaceholderText="{l:T details.what_wrong_e_g}" FontSize="{StaticResource TextSm}"
+                     TextWrapping="Wrap" MaxLength="100" Padding="10,6,36,5" />
+            <Button Classes="sidebar" Width="26" Height="26" Margin="0,0,4,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                    Command="{Binding ClearNoteCommand}" ToolTip.Tip="{l:T details.clear_note}"
+                    IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+              <c:Icon Glyph="close" FontSize="{StaticResource IconSm}" />
+            </Button>
+          </Panel>
         </StackPanel>
         <Button Grid.Column="2" Classes="sidebar" VerticalAlignment="Top" Command="{Binding CloseCommand}" ToolTip.Tip="{l:T details.close_esc}">
           <c:Icon Glyph="close" FontSize="{StaticResource IconLg}" />

@@ -99,6 +99,7 @@
   "details.blacklist_tip": "블랙리스트: 손님은 송북에서 이 곡을 볼 수도, 신청할 수도 없습니다. 레이아웃 → 블랙리스트 곡 표시가 켜져 있지 않으면 라이브러리에서도 숨겨지며, 게임 플레이어에 불러오기 전에 먼저 확인합니다.",
   "details.broken": "문제 있음",
   "details.broken_bad_notes_timing": "문제 있음 (음표나 타이밍 오류): 재생은 되지만 노래책에는 나오지 않습니다. 레이아웃 → 문제 있는 곡 표시가 꺼져 있으면 라이브러리에서도 숨겨집니다",
+  "details.clear_note": "메모 삭제",
   "details.close_esc": "닫기 (Esc)",
   "details.copy": "복사",
   "details.copy_whole_song_text": "곡 텍스트 전체 복사",

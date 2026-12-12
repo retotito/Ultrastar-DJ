@@ -99,6 +99,7 @@
   "details.blacklist_tip": "Blacklist: guests never see or request this song in the songbook. It is hidden in your library unless Layout → Show blacklisted songs is on, and loading it into the Game Player asks first.",
   "details.broken": "Broken",
   "details.broken_bad_notes_timing": "Broken (bad notes or timing): still playable, but never offered on the songbook; hidden in the library unless Layout → Show broken songs",
+  "details.clear_note": "Delete the note",
   "details.close_esc": "Close (Esc)",
   "details.copy": "Copy",
   "details.copy_whole_song_text": "Copy the whole song text",

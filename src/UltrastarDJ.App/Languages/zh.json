@@ -99,6 +99,7 @@
   "details.blacklist_tip": "黑名单：宾客在点歌本中永远看不到也无法点这首歌。除非开启 布局 → 显示黑名单歌曲，否则它在你的曲库中也会隐藏；载入游戏播放器前会先询问。",
   "details.broken": "有问题",
   "details.broken_bad_notes_timing": "有问题（音符或节奏错误）：仍可播放，但不会出现在点歌本中；在曲库中隐藏，除非开启 布局 → 显示有问题的歌曲",
+  "details.clear_note": "删除备注",
   "details.close_esc": "关闭（Esc）",
   "details.copy": "复制",
   "details.copy_whole_song_text": "复制整首歌的文本",

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UltrastarDJ.App.Services;
@@ -84,10 +85,36 @@ public sealed partial class SongDetailsViewModel : ViewModelBase
 
     partial void OnIsBlacklistedChanged(bool value) => _marks.SetBlacklisted(Row.Song, value);
 
+    [RelayCommand]
+    private void ClearNote()
+    {
+        Note = "";
+        SaveNote();
+    }
+
+    // The note is stored after a short pause in typing, not per key: each store writes the marks file and makes the
+    // library re-filter every song, which made fast typing lag. Closing the popup stores what is still pending.
+    private static readonly TimeSpan NoteSaveDelay = TimeSpan.FromMilliseconds(600);
+    private DispatcherTimer? _noteTimer;
+
     partial void OnNoteChanged(string value)
     {
-        _marks.SetNote(Row.Song, value);
         OnPropertyChanged(nameof(ShowNote));
+        _noteTimer ??= new DispatcherTimer(NoteSaveDelay, DispatcherPriority.Background, (_, _) => SaveNote());
+        _noteTimer.Stop();
+        _noteTimer.Start();
+    }
+
+    /// <summary>Stores a note still waiting for the typing pause (the popup closes).</summary>
+    public void SaveNote()
+    {
+        if (_noteTimer is not { IsEnabled: true })
+        {
+            return;
+        }
+
+        _noteTimer.Stop();
+        _marks.SetNote(Row.Song, Note);
     }
     public string Title => Row.Title;
     public string Artist => Row.Artist;
