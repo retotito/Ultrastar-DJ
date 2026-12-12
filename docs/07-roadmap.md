@@ -983,6 +983,7 @@ could not see how the notes went; moving a break had no effect. UltraStar Deluxe
 - [x] Settings → Lyrics size (Small / Normal / Large / Extra large = 4.5 / 6 / 7.5 / 9 % of the screen height), live;
       no 46 px cap; preview 70 % of the line (was 55 %)
 - [x] DJ mic follows plug / unplug like the players: not plugged in at startup, unplugged or lost → "No microphone" (tested)
+- [x] Song Sources: scan feedback in the folder's card (spinner, progress, "✓ 3 new songs" for 5 s); the library total line is gone
 - [x] Progress bar always blue (it changed colour with the singing voice); duet lyrics lightly tinted in the
       singer's colour (50 %; 25 % was not visible), the next-line preview too, the lead-in bar in that colour;
       solo stays white / grey / blue

@@ -190,7 +190,13 @@ public sealed partial class SourcesPanelViewModel : ViewModelBase, IDisposable
         Sources.Clear();
         foreach (SongSource s in _library.Sources)
         {
-            Sources.Add(new SourceRowViewModel(s, _library.CountFor(s.Id), _library.IsAvailable(s.Id), this));
+            SourceRowViewModel row = new(s, _library.CountFor(s.Id), _library.IsAvailable(s.Id), this);
+            if (s.Path is { } path && _scans.TryGetValue(Key(path), out ScanState? scan))
+            {
+                row.Show(scan);
+            }
+
+            Sources.Add(row);
         }
     }
 
@@ -273,10 +279,18 @@ public sealed partial class SourcesPanelViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        await RunScanAsync(() => _library.AddLocalFolderAsync(path, Progress()));
+        if (_library.Sources.Any(s => s.Path is { } p && Key(p) == Key(path)))
+        {
+            return;
+        }
+
+        await RunScanAsync(path, added: true, () => _library.AddLocalFolderAsync(path, Progress(path)));
     }
 
-    public Task RescanAsync(string sourceId) => RunScanAsync(() => _library.RescanAsync(sourceId, Progress()));
+    public Task RescanAsync(string sourceId)
+        => _library.Sources.FirstOrDefault(s => s.Id == sourceId)?.Path is { } path
+            ? RunScanAsync(path, added: false, () => _library.RescanAsync(sourceId, Progress(path)))
+            : Task.CompletedTask;
 
     public void Remove(string sourceId) => _library.RemoveSource(sourceId);
 
@@ -296,21 +310,63 @@ public sealed partial class SourcesPanelViewModel : ViewModelBase, IDisposable
 
     partial void OnUsdbEnabledChanged(bool value) => _library.SetUsdbEnabled(value);
 
-    private Progress<LocalFolderScanner.Progress> Progress()
-        => new(p => Status = L.F("sources.scanning", p.Parsed, p.Found));
+    // ── Scan feedback in the folder's card ──
+    // While a folder scans its card shows a spinner and the progress; afterwards what changed ("✓ 3 new songs") for a
+    // few seconds — a rescan can take one second, and a line under all cards said nothing about which folder or what
+    // changed. Kept here by folder path, not in the card: the cards are rebuilt whenever the library changes, and the
+    // panel (a singleton) keeps it while closed, so a scan still shows when it is opened again.
 
-    private async Task RunScanAsync(Func<Task> scan)
+    /// <summary>What a folder's card shows about its scan: running (with the progress) or the result.</summary>
+    public sealed record ScanState(bool Scanning, string Text);
+
+    private static readonly TimeSpan ScanResultShown = TimeSpan.FromSeconds(5);
+    private readonly Dictionary<string, ScanState> _scans = [];
+    private readonly Dictionary<string, int> _scanRuns = [];
+
+    private static string Key(string path) => Path.GetFullPath(path);
+
+    private void SetScan(string path, ScanState? scan)
     {
+        string key = Key(path);
+        if (scan is null)
+        {
+            _scans.Remove(key);
+        }
+        else
+        {
+            _scans[key] = scan;
+        }
+
+        foreach (SourceRowViewModel row in Sources.Where(r => r.Path.Length > 0 && Key(r.Path) == key))
+        {
+            row.Show(scan);
+        }
+    }
+
+    private Progress<LocalFolderScanner.Progress> Progress(string path)
+        => new(p => SetScan(path, new ScanState(true, L.F("sources.scanning", p.Parsed, p.Found))));
+
+    private async Task RunScanAsync(string path, bool added, Func<Task> scan)
+    {
+        string key = Key(path);
+        int run = _scanRuns[key] = _scanRuns.GetValueOrDefault(key) + 1;
+        int before = added ? 0 : CountAt(path);
         Busy = true;
+        SetScan(path, new ScanState(true, L.T("sources.scan_starting")));
         try
         {
             await scan();
-            Status = L.F("sources.songs_in_library", _library.Songs.Count);
+            SetScan(path, new ScanState(false, ScanResult(CountAt(path) - before, added)));
+            await Task.Delay(ScanResultShown);
+            if (_scanRuns[key] == run)
+            {
+                SetScan(path, null);
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _log.LogError(ex, "Scan failed");
-            Status = "";
+            SetScan(path, null);
             _notifications.ShowError(L.T("sources.scan_failed"), ex.Message);
         }
         finally
@@ -318,6 +374,20 @@ public sealed partial class SourcesPanelViewModel : ViewModelBase, IDisposable
             Busy = false;
         }
     }
+
+    private int CountAt(string path)
+        => _library.Sources.FirstOrDefault(s => s.Path is { } p && Key(p) == Key(path)) is { } s ? _library.CountFor(s.Id) : 0;
+
+    private static string ScanResult(int change, bool added) => (added, change) switch
+    {
+        (true, 1) => L.T("sources.scan_found_one"),
+        (true, _) => L.F("sources.scan_found", change),
+        (false, 0) => L.T("sources.scan_up_to_date"),
+        (false, 1) => L.T("sources.scan_new_one"),
+        (false, > 1) => L.F("sources.scan_new", change),
+        (false, -1) => L.T("sources.scan_removed_one"),
+        _ => L.F("sources.scan_removed", -change),
+    };
 }
 
 public sealed partial class SourceRowViewModel(SongSource source, int count, bool available, SourcesPanelViewModel owner) : ObservableObject
@@ -330,6 +400,23 @@ public sealed partial class SourceRowViewModel(SongSource source, int count, boo
     /// <summary>Folder unreachable (USB drive pulled). Only for enabled sources — a switched-off one is not checked.</summary>
     public bool IsMissing => source.Enabled && !available;
     public string CountText => IsMissing ? L.T("sources.not_connected") : L.F("sources.n_songs", count);
+
+    /// <summary>Scanning now (spinner instead of the rescan arrow).</summary>
+    [ObservableProperty] private bool _scanning;
+    /// <summary>Scan progress or result, shown instead of the song count; empty = the count.</summary>
+    [ObservableProperty] private string _scanText = "";
+    [ObservableProperty] private bool _scanDone;
+
+    public bool ShowsCount => ScanText.Length == 0;
+
+    partial void OnScanTextChanged(string value) => OnPropertyChanged(nameof(ShowsCount));
+
+    public void Show(SourcesPanelViewModel.ScanState? scan)
+    {
+        Scanning = scan?.Scanning ?? false;
+        ScanDone = scan is { Scanning: false };
+        ScanText = scan?.Text ?? "";
+    }
     public double Opacity => IsMissing || !source.Enabled ? 0.5 : 1.0;
 
     partial void OnEnabledChanged(bool value) => owner.SetEnabled(source.Id, value);
