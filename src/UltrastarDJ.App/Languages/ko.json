@@ -436,6 +436,7 @@
   "panel.Sources": "곡 출처",
   "placeholder.panel_implemented_later_sprint": "이 패널은 이후 스프린트에서 추가됩니다.",
   "playback.a_mic": "마이크",
+  "playback.cannot_play": "노래를 재생할 수 없습니다",
   "playback.cannot_replay": "곡을 다시 재생할 수 없습니다",
   "playback.display_closed": "화면 {0} 닫힘 — 곡 정지",
   "playback.display_closed_detail": "게임 화면에서 다시 열고 재생을 누르면 다시 부를 수 있습니다.",

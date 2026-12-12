@@ -436,6 +436,7 @@
   "panel.Sources": "歌曲来源",
   "placeholder.panel_implemented_later_sprint": "此面板将在后续版本中实现。",
   "playback.a_mic": "一个麦克风",
+  "playback.cannot_play": "无法播放歌曲",
   "playback.cannot_replay": "无法再次播放歌曲",
   "playback.display_closed": "显示屏 {0} 已关闭 — 歌曲已停止",
   "playback.display_closed_detail": "在游戏显示屏中重新打开它，然后按播放再唱一次。",

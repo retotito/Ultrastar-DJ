@@ -436,6 +436,7 @@
   "panel.Sources": "แหล่งเพลง",
   "placeholder.panel_implemented_later_sprint": "แผงนี้จะมาในสปรินต์ถัดไป",
   "playback.a_mic": "ไมโครโฟนตัวหนึ่ง",
+  "playback.cannot_play": "เล่นเพลงไม่ได้",
   "playback.cannot_replay": "เล่นเพลงซ้ำไม่ได้",
   "playback.display_closed": "ปิดจอ {0} แล้ว — หยุดเพลง",
   "playback.display_closed_detail": "เปิดอีกครั้งในจอเกม แล้วกดเล่นเพื่อร้องเพลงอีกครั้ง",

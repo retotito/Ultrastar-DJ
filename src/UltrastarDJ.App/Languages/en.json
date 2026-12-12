@@ -437,6 +437,7 @@
   "panel.Sources": "Song Sources",
   "placeholder.panel_implemented_later_sprint": "This panel is implemented in a later sprint.",
   "playback.a_mic": "A microphone",
+  "playback.cannot_play": "Song cannot be played",
   "playback.cannot_replay": "Song cannot be played again",
   "playback.display_closed": "Display {0} closed — song stopped",
   "playback.display_closed_detail": "Open it again under Game Displays and press Play to sing the song again.",

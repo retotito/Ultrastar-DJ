@@ -436,6 +436,7 @@
   "panel.Sources": "Sources de chansons",
   "placeholder.panel_implemented_later_sprint": "Ce panneau arrive dans un sprint ultérieur.",
   "playback.a_mic": "Un micro",
+  "playback.cannot_play": "La chanson ne peut pas être jouée",
   "playback.cannot_replay": "Impossible de rejouer la chanson",
   "playback.display_closed": "Écran {0} fermé — chanson arrêtée",
   "playback.display_closed_detail": "Rouvrez-le sous Écrans de jeu et appuyez sur Lecture pour rechanter la chanson.",

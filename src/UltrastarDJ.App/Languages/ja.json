@@ -436,6 +436,7 @@
   "panel.Sources": "曲のソース",
   "placeholder.panel_implemented_later_sprint": "このパネルは今後のスプリントで実装されます。",
   "playback.a_mic": "マイク",
+  "playback.cannot_play": "曲を再生できません",
   "playback.cannot_replay": "曲をもう一度再生できません",
   "playback.display_closed": "ディスプレイ {0} を閉じました — 曲を停止しました",
   "playback.display_closed_detail": "ゲームディスプレイでもう一度開き、再生を押すと曲をもう一度歌えます。",

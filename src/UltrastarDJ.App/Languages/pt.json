@@ -436,6 +436,7 @@
   "panel.Sources": "Fontes de músicas",
   "placeholder.panel_implemented_later_sprint": "Este painel chega num sprint futuro.",
   "playback.a_mic": "Um microfone",
+  "playback.cannot_play": "A música não pode ser reproduzida",
   "playback.cannot_replay": "Não foi possível tocar a música de novo",
   "playback.display_closed": "Tela {0} fechada — música parada",
   "playback.display_closed_detail": "Abra de novo em Telas do jogo e aperte Tocar para cantar a música de novo.",

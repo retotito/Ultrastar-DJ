@@ -1021,6 +1021,15 @@ the song in memory, and loading read only the notes, not GAP / BPM, from the fil
       read as 12 November on a Mac in English with region Switzerland
 - [x] Verified live: a song uploaded to USDB the day before shows its USDB date, newest first
 
+## Sprint 43 — A deleted song is not played again  *(in progress)*
+
+A song deleted from its folder (and gone from the library after Rescan) still played again from the score screen:
+the loaded copy was kept, as for an edit that cannot be read yet.
+
+- [x] Play / Get ready with the loaded song's txt gone: "Song file not found", the player is emptied (unplugged
+      drive: "not connected"); a song being sung plays to its end; an unreadable edit still plays the loaded version
+- [ ] Verified live: delete the loaded song's txt, Play from the score screen and from Loaded
+
 ---
 
 ## Later / ideas

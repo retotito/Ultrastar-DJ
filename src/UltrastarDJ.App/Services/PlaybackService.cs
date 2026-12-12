@@ -402,7 +402,7 @@ public sealed class PlaybackService : IDisposable
 
     public async Task PreviewAsync()
     {
-        if (CanPreview && await RewindIfFinishedAsync())
+        if (CanPreview && await RefuseIfTxtGoneAsync() && await RewindIfFinishedAsync())
         {
             State = PlaybackState.Preview;
         }
@@ -411,7 +411,7 @@ public sealed class PlaybackService : IDisposable
     /// <summary>Starts the countdown on every open beamer; the first one to finish starts the media. After Stop it replays from the start.</summary>
     public async Task PlayAsync()
     {
-        if (CanPlay && await RewindIfFinishedAsync())
+        if (CanPlay && await RefuseIfTxtGoneAsync() && await RewindIfFinishedAsync())
         {
             _countdownDone.Clear();
             State = PlaybackState.Countdown;
@@ -428,6 +428,27 @@ public sealed class PlaybackService : IDisposable
         {
             State = PlaybackState.Loaded;
         }
+    }
+
+    /// <summary>
+    /// The loaded local song's txt was deleted or moved (or its drive unplugged) since it was loaded: the DJ meant it to
+    /// go, so Play and Get ready do not start it again — the player is emptied and the DJ told. False then. A song
+    /// already being sung is never stopped for this. (A txt that exists but cannot be read is <see cref="TakeEditsAsync"/>'s.)
+    /// </summary>
+    private async Task<bool> RefuseIfTxtGoneAsync()
+    {
+        if (Song is not { UsdbId: null, TxtPath: { } txt } song || File.Exists(txt))
+        {
+            return true;
+        }
+
+        string reason = _library.IsReachableNow(song.SourceId)
+            ? L.T("load.txt_missing")
+            : SourceAvailability.NotConnected(_library.SourceLabel(song.SourceId));
+        _log.LogInformation("{Song}: its txt is gone — not played again, player emptied", song.Title);
+        await ClearCoreAsync();
+        _notifications.ShowError(L.T("playback.cannot_play"), reason, txt);
+        return false;
     }
 
     // When the loaded local song's txt last changed (null: USDB, or unknown).

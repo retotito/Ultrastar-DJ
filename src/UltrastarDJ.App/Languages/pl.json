@@ -436,6 +436,7 @@
   "panel.Sources": "Źródła piosenek",
   "placeholder.panel_implemented_later_sprint": "Ten panel pojawi się w jednym z kolejnych sprintów.",
   "playback.a_mic": "Mikrofon",
+  "playback.cannot_play": "Nie można odtworzyć piosenki",
   "playback.cannot_replay": "Nie można zagrać piosenki ponownie",
   "playback.display_closed": "Ekran {0} zamknięty — piosenka zatrzymana",
   "playback.display_closed_detail": "Otwórz go ponownie w Ekranach gry i naciśnij Graj, aby zaśpiewać piosenkę jeszcze raz.",

@@ -436,6 +436,7 @@
   "panel.Sources": "Источники песен",
   "placeholder.panel_implemented_later_sprint": "Эта панель появится в одном из следующих спринтов.",
   "playback.a_mic": "Микрофон",
+  "playback.cannot_play": "Песню нельзя воспроизвести",
   "playback.cannot_replay": "Не удаётся сыграть песню снова",
   "playback.display_closed": "Экран {0} закрыт — песня остановлена",
   "playback.display_closed_detail": "Откройте его снова в Игровых экранах и нажмите «Играть», чтобы спеть песню ещё раз.",

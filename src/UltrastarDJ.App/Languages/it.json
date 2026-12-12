@@ -436,6 +436,7 @@
   "panel.Sources": "Fonti dei brani",
   "placeholder.panel_implemented_later_sprint": "Questo pannello arriva in uno sprint successivo.",
   "playback.a_mic": "Un microfono",
+  "playback.cannot_play": "Il brano non può essere riprodotto",
   "playback.cannot_replay": "Impossibile riprodurre di nuovo il brano",
   "playback.display_closed": "Schermo {0} chiuso — brano fermato",
   "playback.display_closed_detail": "Riaprilo in Schermi di gioco e premi Riproduci per cantare di nuovo il brano.",

@@ -436,6 +436,7 @@
   "panel.Sources": "Fuentes de canciones",
   "placeholder.panel_implemented_later_sprint": "Este panel llega en un sprint posterior.",
   "playback.a_mic": "Un micrófono",
+  "playback.cannot_play": "La canción no se puede reproducir",
   "playback.cannot_replay": "No se puede volver a reproducir la canción",
   "playback.display_closed": "Pantalla {0} cerrada — canción detenida",
   "playback.display_closed_detail": "Vuelve a abrirla en Pantallas de juego y pulsa Reproducir para cantar la canción otra vez.",

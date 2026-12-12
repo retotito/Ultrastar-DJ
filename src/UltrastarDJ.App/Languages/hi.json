@@ -436,6 +436,7 @@
   "panel.Sources": "गानों के स्रोत",
   "placeholder.panel_implemented_later_sprint": "यह पैनल किसी आगे के स्प्रिंट में आएगा।",
   "playback.a_mic": "एक माइक",
+  "playback.cannot_play": "गाना नहीं चल सकता",
   "playback.cannot_replay": "गाना फिर से नहीं चल सकता",
   "playback.display_closed": "डिस्प्ले {0} बंद हुआ — गाना रुका",
   "playback.display_closed_detail": "इसे गेम डिस्प्ले में फिर खोलें और गाना दोबारा गाने के लिए चलाएँ दबाएँ।",
