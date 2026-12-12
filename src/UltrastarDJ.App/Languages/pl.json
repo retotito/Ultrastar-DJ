@@ -675,7 +675,7 @@
   "sources.time_left": "zostało około {0}",
   "sources.usdb_animux_de_27": "usdb.animux.de — 27 000 piosenek społeczności, odtwarzanych z YouTube. Wymaga darmowego konta i internetu.",
   "sources.usdb_count": "Piosenki: {0:N0}",
-  "sources.usdb_disconnect_confirm": "Rozłączyć USDB i usunąć jego piosenki z biblioteki? Aby je odzyskać, trzeba się znowu zalogować i zsynchronizować, co może potrwać kilka godzin. Ulubione, oznaczenia i teksty na tym komputerze zostaną zachowane.",
+  "sources.usdb_disconnect_confirm": "Rozłączyć USDB i usunąć jego piosenki z biblioteki? Aby je odzyskać, trzeba się znowu zalogować i ponownie pobrać listę piosenek, co zajmuje kilka minut. Ulubione, oznaczenia i teksty na tym komputerze zostaną zachowane.",
   "sources.username": "Nazwa użytkownika",
   "sources.waiting_usdb": "czeka na USDB",
   "state.closed": "Zamknięty",

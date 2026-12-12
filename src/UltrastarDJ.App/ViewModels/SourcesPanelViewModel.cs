@@ -247,8 +247,8 @@ public sealed partial class SourcesPanelViewModel : ViewModelBase, IDisposable
 
     [RelayCommand] private void UsdbAbort() => _usdb.AbortSync();
 
-    // Disconnecting asks first, in the card: getting the songs back means logging in and syncing again (hours on a slow
-    // connection). Marks survive (USDB song ids are stable), and so do the song texts on disk.
+    // Disconnecting asks first, in the card: getting the songs back means logging in and downloading the song list
+    // again (minutes). Marks survive (USDB song ids are stable), and so do the song texts on disk.
     [ObservableProperty] private bool _usdbConfirmingDisconnect;
 
     [RelayCommand] private void UsdbAskDisconnect() => UsdbConfirmingDisconnect = true;

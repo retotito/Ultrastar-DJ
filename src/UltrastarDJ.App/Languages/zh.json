@@ -675,7 +675,7 @@
   "sources.time_left": "约剩 {0}",
   "sources.usdb_animux_de_27": "usdb.animux.de — 27 000 首社区歌曲，从 YouTube 播放。需要免费账号和网络。",
   "sources.usdb_count": "{0:N0} 首歌曲",
-  "sources.usdb_disconnect_confirm": "断开 USDB 并从曲库中移除其歌曲？要找回它们需要重新登录并再次同步，可能需要几个小时。收藏、标记以及本电脑上的歌词会保留。",
+  "sources.usdb_disconnect_confirm": "断开 USDB 并从曲库中移除其歌曲？要找回它们需要重新登录并重新下载歌曲列表，大约需要几分钟。收藏、标记以及本电脑上的歌词会保留。",
   "sources.username": "用户名",
   "sources.waiting_usdb": "等待 USDB",
   "state.closed": "已关闭",

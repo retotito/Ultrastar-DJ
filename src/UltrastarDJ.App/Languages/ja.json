@@ -675,7 +675,7 @@
   "sources.time_left": "残り約 {0}",
   "sources.usdb_animux_de_27": "usdb.animux.de — YouTube から再生するコミュニティの曲 27 000 曲。無料アカウントとインターネットが必要です。",
   "sources.usdb_count": "{0:N0} 曲",
-  "sources.usdb_disconnect_confirm": "USDBを切断して、その曲をライブラリから削除しますか？元に戻すには再ログインと再同期が必要で、数時間かかることがあります。お気に入り、印、このコンピューター上の歌詞は残ります。",
+  "sources.usdb_disconnect_confirm": "USDBを切断して、その曲をライブラリから削除しますか？元に戻すには再ログインして曲リストを再ダウンロードする必要があり、数分かかります。お気に入り、印、このコンピューター上の歌詞は残ります。",
   "sources.username": "ユーザー名",
   "sources.waiting_usdb": "USDB を待機中",
   "state.closed": "閉じています",

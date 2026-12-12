@@ -675,7 +675,7 @@
   "sources.time_left": "ancora circa {0}",
   "sources.usdb_animux_de_27": "usdb.animux.de — 27 000 brani della community riprodotti da YouTube. Serve un account gratuito e Internet.",
   "sources.usdb_count": "{0:N0} brani",
-  "sources.usdb_disconnect_confirm": "Disconnettere USDB e rimuovere i suoi brani dalla libreria? Per riaverli bisogna accedere e sincronizzare di nuovo, il che può richiedere alcune ore. Preferiti, segni e testi su questo computer vengono mantenuti.",
+  "sources.usdb_disconnect_confirm": "Disconnettere USDB e rimuovere i suoi brani dalla libreria? Per riaverli bisogna accedere e scaricare di nuovo l'elenco dei brani, il che richiede alcuni minuti. Preferiti, segni e testi su questo computer vengono mantenuti.",
   "sources.username": "Nome utente",
   "sources.waiting_usdb": "in attesa di USDB",
   "state.closed": "Chiuso",

@@ -675,7 +675,7 @@
   "sources.time_left": "encore environ {0}",
   "sources.usdb_animux_de_27": "usdb.animux.de — 27 000 chansons de la communauté, lues depuis YouTube. Nécessite un compte gratuit et Internet.",
   "sources.usdb_count": "{0:N0} chansons",
-  "sources.usdb_disconnect_confirm": "Déconnecter USDB et retirer ses chansons de la bibliothèque ? Pour les récupérer, il faut se reconnecter et resynchroniser, ce qui peut prendre quelques heures. Les favoris, les marques et les paroles sur cet ordinateur sont conservés.",
+  "sources.usdb_disconnect_confirm": "Déconnecter USDB et retirer ses chansons de la bibliothèque ? Pour les récupérer, il faut se reconnecter et retélécharger la liste des chansons, ce qui prend quelques minutes. Les favoris, les marques et les paroles sur cet ordinateur sont conservés.",
   "sources.username": "Nom d'utilisateur",
   "sources.waiting_usdb": "en attente d'USDB",
   "state.closed": "Fermé",

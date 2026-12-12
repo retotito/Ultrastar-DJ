@@ -675,7 +675,7 @@
   "sources.time_left": "noch etwa {0}",
   "sources.usdb_animux_de_27": "usdb.animux.de — 27 000 Community-Songs, abgespielt von YouTube. Braucht ein kostenloses Konto und Internet.",
   "sources.usdb_count": "{0:N0} Songs",
-  "sources.usdb_disconnect_confirm": "USDB trennen und seine Songs aus der Bibliothek entfernen? Um sie zurückzubekommen, musst du dich wieder anmelden und neu synchronisieren, was einige Stunden dauern kann. Favoriten, Markierungen und die Liedtexte auf diesem Computer bleiben erhalten.",
+  "sources.usdb_disconnect_confirm": "USDB trennen und seine Songs aus der Bibliothek entfernen? Um sie zurückzubekommen, musst du dich wieder anmelden und die Songliste neu herunterladen, was einige Minuten dauert. Favoriten, Markierungen und die Liedtexte auf diesem Computer bleiben erhalten.",
   "sources.username": "Benutzername",
   "sources.waiting_usdb": "wartet auf USDB",
   "state.closed": "Geschlossen",
