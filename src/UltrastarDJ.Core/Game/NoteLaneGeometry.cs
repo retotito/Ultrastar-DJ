@@ -64,9 +64,10 @@ public static class NoteLaneGeometry
     /// first note at the latest (a break set after it).
     /// </summary>
     /// <remarks>
-    /// <paramref name="restBeats"/> (duets, where the voices take turns): a voice also rests in between — its next line
-    /// shows at most that long before its first note, a sung line at most that long after its last (but never before
-    /// the mic caught up); in between null. Without it (solo) a line always shows, as in UltraStar Deluxe.
+    /// <paramref name="restBeats"/> (the game passes 4 s, solo and duet): the lane also rests in long pauses — a line
+    /// shows at most that long before its first note (also the song's first line after the intro), a sung line at most
+    /// that long after its last (but never before the mic caught up; also the last line in the outro); in between null,
+    /// unless that would be under half the rest (a blink). Without it a line always shows, as in UltraStar Deluxe.
     /// </remarks>
     public static LyricLine? ActiveLine(NoteTrack track, double beat, double extendBeats = 0, double? restBeats = null)
     {
@@ -91,14 +92,29 @@ public static class NoteLaneGeometry
         }
 
         double stayBeats = Math.Max(rest, extendBeats);
+        // A rest too short to read as one (under half the rest) would only blink the lane: the lines switch at the
+        // break as without a rest.
+        bool Blinks(LyricLine before, LyricLine after) => after.FirstNoteBeat - rest - (before.EndBeat + stayBeats) < rest / 2;
+
         LyricLine line = lines[current];
         if (beat < line.FirstNoteBeat - rest)
         {
             // Too early for this line: the one before may still stay a little after it was sung.
-            return current > 0 && beat < lines[current - 1].EndBeat + stayBeats ? lines[current - 1] : null;
+            if (current == 0)
+            {
+                return null;
+            }
+
+            LyricLine before = lines[current - 1];
+            return beat < before.EndBeat + stayBeats ? before : Blinks(before, line) ? line : null;
         }
 
-        return beat < line.EndBeat + stayBeats ? line : null;
+        if (beat < line.EndBeat + stayBeats)
+        {
+            return line;
+        }
+
+        return current + 1 < lines.Count && Blinks(line, lines[current + 1]) ? line : null;
     }
 
     /// <summary>

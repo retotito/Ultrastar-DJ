@@ -200,14 +200,15 @@ public sealed class GameOverlayControl : Control
                 }
             }
 
-            double? rest = DuetRestBeats(scene.Session.Song);
+            double rest = RestBeats(scene.Session.Song);
+            bool duet = IsDuet(scene.Session.Song);
             double bpm = scene.Session.Song.Bpm;
             ctx.FillRectangle(LyricsBackdrop, new Rect(0, lyricsArea.Y, bounds.Width, lyricsH + ProgressBarH));
             if (split)
             {
                 ctx.FillRectangle(LyricsBackdrop, topArea);
-                DrawLyrics(ctx, topArea, _voices[0], beat, bpm, rest, mainSize, nextSize, ref _lyricsTop);
-                DrawLyrics(ctx, lyricsArea, _voices[1], beat, bpm, rest, mainSize, nextSize, ref _lyrics);
+                DrawLyrics(ctx, topArea, _voices[0], beat, bpm, rest, duet, mainSize, nextSize, ref _lyricsTop);
+                DrawLyrics(ctx, lyricsArea, _voices[1], beat, bpm, rest, duet, mainSize, nextSize, ref _lyrics);
                 // Each singer's name, score and mic meter inside their lyrics strip, next to their lane — voice 1's at
                 // the foot of the top strip, voice 2's at the head of the bottom one; always there, also while resting.
                 if (n == 2)
@@ -220,7 +221,7 @@ public sealed class GameOverlayControl : Control
             }
             else if (_voices.Count == 1)
             {
-                DrawLyrics(ctx, lyricsArea, _voices[0], beat, bpm, rest, mainSize, nextSize, ref _lyrics);
+                DrawLyrics(ctx, lyricsArea, _voices[0], beat, bpm, rest, duet, mainSize, nextSize, ref _lyrics);
             }
 
             // Always the lead-in blue: the bar is the song's progress, not who sings (it changed colour with the voice).
@@ -310,7 +311,7 @@ public sealed class GameOverlayControl : Control
         // Pages turn at the line breaks (UltraStar Deluxe), but never before the mic has caught up with the last note
         // (plus the pitch smoothing), so a Bluetooth speaker's long delay still fills it.
         double extend = MicExtendBeats(scene, player.Id, beat, pos);
-        LyricLine? line = NoteLaneGeometry.ActiveLine(state.Track, beat, extend, DuetRestBeats(scene.Session.Song));
+        LyricLine? line = NoteLaneGeometry.ActiveLine(state.Track, beat, extend, RestBeats(scene.Session.Song));
         LogPageTurn(scene, player.Id, line, sungBeat);
         double labelSize = LabelSize(lane.Height);
         if (label)
@@ -773,12 +774,15 @@ public sealed class GameOverlayControl : Control
     private static Rect BoxRect(NoteBox box, Rect lane, double rowH, double barH)
         => new(lane.X + lane.Width * box.X, lane.Y + box.Row * rowH + (rowH - barH) / 2, Math.Max(3, lane.Width * box.Width), barH);
 
-    // Duets: the voices take turns. A waiting voice's lane and lyrics stay empty and show its next line only 4 s before
-    // the first note (the singer still reads it before the 3 s lead-in bar); a sung line stays 4 s.
-    private const double DuetRestMs = 4000;
+    // In long pauses the lane rests: a line shows only 4 s before its first note (the singer still reads it before the
+    // 3 s lead-in bar), a sung line stays 4 s — the intro, a solo, the outro, and a duet's waiting voice. Tried in
+    // duets first; UltraStar Deluxe shows a line the whole pause.
+    private const double RestMs = 4000;
 
-    /// <summary>In a duet the rest around each voice's lines (NoteLaneGeometry.ActiveLine); null in a solo song.</summary>
-    private static double? DuetRestBeats(Song song) => song.Notes is { Count: > 1 } ? BeatMath.MsToBeats(song.Bpm, DuetRestMs) : null;
+    /// <summary>The rest around each line (NoteLaneGeometry.ActiveLine), solo and duet.</summary>
+    private static double RestBeats(Song song) => BeatMath.MsToBeats(song.Bpm, RestMs);
+
+    private static bool IsDuet(Song song) => song.Notes is { Count: > 1 };
 
     /// <summary>Which voice of the song the player sings (0 = voice 1).</summary>
     private static int VoiceIndex(GameScene scene, ScenePlayer player)
@@ -893,10 +897,10 @@ public sealed class GameOverlayControl : Control
     }
 
     // area: a lyrics strip (bottom, or the duet's top one) — the line above its preview, anchored to the strip's foot.
-    // cache: the slot this strip's line is cached in. rest: set in a duet (the voice's rest; tinted text, lead-in bar in
+    // cache: the slot this strip's line is cached in. rest: the lane's rest; duet: tinted text, lead-in bar in
     // the singer's colour).
     private static void DrawLyrics(DrawingContext ctx, Rect area, (NoteTrack Track, IBrush Sweep, double Extend) voice, double beat, double bpm,
-        double? rest, double mainSize, double nextSize, ref LyricsCache? cache)
+        double rest, bool duet, double mainSize, double nextSize, ref LyricsCache? cache)
     {
         (NoteTrack track, IBrush sweep, double extend) = voice;
         LyricLine? line = NoteLaneGeometry.ActiveLine(track, beat, extend, rest);
@@ -907,7 +911,7 @@ public sealed class GameOverlayControl : Control
 
         LyricsCache c = cache is { } cached && ReferenceEquals(cached.Line, line) && cached.Size == mainSize && cached.Width == area.Width && ReferenceEquals(cached.Sweep, sweep)
             ? cached
-            : (cache = BuildLyrics(track, line, mainSize, nextSize, sweep, rest, area.Width));
+            : (cache = BuildLyrics(track, line, mainSize, nextSize, sweep, rest, duet, area.Width));
 
         // Anchored to the strip's foot: the next phrase ends just above it, the current line above that.
         double y = area.Bottom - AboveBar - nextSize * 1.3 - mainSize * 1.35;
@@ -939,7 +943,7 @@ public sealed class GameOverlayControl : Control
         {
             double w = area.Width * 0.3 * remaining;
             // In a duet in the singer's colour, like the line it announces.
-            ctx.FillRectangle(rest is not null ? sweep : LeadIn, new Rect(area.X + (area.Width - w) / 2, y - 10, w, 6));
+            ctx.FillRectangle(duet ? sweep : LeadIn, new Rect(area.X + (area.Width - w) / 2, y - 10, w, 6));
         }
 
         if (c.Next is { } next)
@@ -979,9 +983,8 @@ public sealed class GameOverlayControl : Control
     /// The line's texts. A line wider than the strip gets a smaller font until it fits, as in UltraStar Deluxe (no
     /// scrolling: the singer must see the whole line ahead) — so a bigger font or a narrow window never cuts it off.
     /// </summary>
-    private static LyricsCache BuildLyrics(NoteTrack track, LyricLine line, double mainSize, double nextSize, IBrush sweep, double? rest, double width)
+    private static LyricsCache BuildLyrics(NoteTrack track, LyricLine line, double mainSize, double nextSize, IBrush sweep, double rest, bool duet, double width)
     {
-        bool duet = rest is not null;
         // White and swept copy of every syllable, built once per line (never re-coloured while drawing). In a duet the
         // white — and the grey preview of the next line — takes a tint of the singer's colour, so each line shows whose
         // it is; solo stays white / grey (several players often sing the same line).
@@ -1003,7 +1006,7 @@ public sealed class GameOverlayControl : Control
         {
             if (ReferenceEquals(track.Lines[i], line))
             {
-                // In a duet only when the voice does not rest before it (else 30 s ahead).
+                // Only when the lane does not rest before it (else 30 s ahead).
                 nextLine = NoteLaneGeometry.ShowsPreview(line, track.Lines[i + 1], rest) ? track.Lines[i + 1] : null;
                 break;
             }

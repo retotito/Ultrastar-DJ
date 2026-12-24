@@ -283,6 +283,31 @@ public class NoteLaneGeometryTests
         Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 6, restBeats: Rest));
     }
 
+    // No blink: a rest shorter than half the rest would show an empty lane for a moment — the lines switch at the
+    // break instead (here 4 + 12 stays until 16, the next line would show from 30 − 12 = 18: 2 beats < 6).
+    [Fact]
+    public void Rest_ThatWouldBlink_KeepsTheLinesUp()
+    {
+        LyricLine l1 = new(0, [N(0)]), l2 = new(20, [N(30)]);
+        NoteTrack t = Track(l1, l2);
+        Assert.Same(l1, NoteLaneGeometry.ActiveLine(t, 17, restBeats: Rest));
+        Assert.Same(l2, NoteLaneGeometry.ActiveLine(t, 20, restBeats: Rest));   // its break
+    }
+
+    [Fact]
+    public void Rest_ThatWouldBlink_BreakEarly_ShowsTheNextLine()
+    {
+        LyricLine l1 = new(0, [N(0)]), l2 = new(5, [N(30)]);
+        Assert.Same(l2, NoteLaneGeometry.ActiveLine(Track(l1, l2), 17, restBeats: Rest));
+    }
+
+    [Fact]
+    public void Rest_LongEnough_StillEmpty()
+    {
+        LyricLine l1 = new(0, [N(0)]), l2 = new(20, [N(40)]);   // empty from 16 to 28: 12 beats
+        Assert.Null(NoteLaneGeometry.ActiveLine(Track(l1, l2), 20, restBeats: Rest));
+    }
+
     // The preview of a voice's next line (under its current one): in a duet only when the voice does not rest in
     // between (gap up to twice the rest); solo always, as in UltraStar Deluxe.
     [Fact]

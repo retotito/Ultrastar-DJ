@@ -1030,6 +1030,12 @@ the loaded copy was kept, as for an edit that cannot be read yet.
       drive: "not connected"); a song being sung plays to its end; an unreadable edit still plays the loaded version
 - [ ] Verified live: delete the loaded song's txt, Play from the score screen and from Loaded
 
+## Sprint 44 — Lines rest in long pauses, solo too  *(done)*
+
+- [x] Solo songs rest like duets (4 s): the first line shows 4 s before it, a sung line stays 4 s after it, the last
+      line goes 4 s after the song's last note; no blink — a rest under 2 s switches at the break (tested)
+- [x] Verified live: a song with a long intro, a long instrumental, a long outro; a duet still as before
+
 ---
 
 ## Later / ideas

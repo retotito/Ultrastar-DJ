@@ -363,17 +363,17 @@ micExtend    = per player: micDelayBeats + 100 ms (pitch smoothing); 0 without p
 ```
 
 So a sung line stays until the break after it — the chart author decides how long the singer can look back at how the
-notes went (a short line in a fast song with the break 2 s later stays 2 s) — and in a long pause the next line shows
-from its break (no empty lane). Safety nets: a line never goes before its last note is sung and the mic has caught up
-(a break set too early), and the next line shows by its first note at the latest (a break set after it). The lane and
-the lyrics switch together (`NoteLaneGeometry.ActiveLine`, tested).
+notes went (a short line in a fast song with the break 2 s later stays 2 s). Safety nets: a line never goes before
+its last note is sung and the mic has caught up (a break set too early), and the next line shows by its first note at
+the latest (a break set after it). The lane and the lyrics switch together (`NoteLaneGeometry.ActiveLine`, tested).
 
-**Duets** add a rest: the voices take turns, and the waiting voice's next line showing 30 s ahead confused the
-singers. A voice's line shows from 4 s before its first note (at its break, if later) until 4 s after its last (at
-least until the mic caught up, at most until its break); in between that voice's lane and lyrics strip are empty.
-Lines that follow closely switch at the break as in a solo. The preview of a voice's next line only shows when the
-voice does not rest before it (gap ≤ 8 s, `NoteLaneGeometry.ShowsPreview`). Solo songs have no rest (UltraStar
-Deluxe). A shared
+**Rest** (solo and duet): in a long pause the lane rests. A line shows from 4 s before its first note (at its break,
+if later) until 4 s after its last (at least until the mic caught up, at most until its break); in between lane and
+lyrics strip are empty — the intro before the first line, a long solo, the outro after the last line, a duet's
+waiting voice. A rest shorter than half that (2 s) would only blink, so the lines switch at the break instead; lines
+that follow closely switch at the break anyway. The preview of the next line only shows when the lane does not rest
+before it (gap ≤ 8 s, `NoteLaneGeometry.ShowsPreview`). Tried in duets first (a waiting voice's line 30 s ahead
+confused the singers), then for solo songs too; UltraStar Deluxe shows a line the whole pause. A shared
 lyrics strip switching between one large and two smaller lines was tried and dropped for the
 split layout ("Lyrics bar"). The scorer is not affected — it judges every
 beat, shown or not. Each page turn logs "Page turn P1: … ms of the last note not shown" (Debug) for measuring.
