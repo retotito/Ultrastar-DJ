@@ -55,7 +55,16 @@
 
     <!-- Game -->
     <c:GameOverlayControl Scene="{Binding Scene}" IsRunning="{Binding IsGame}" IsVisible="{Binding IsGame}" NoteBarStyle="{Binding NoteBarStyle}" LyricsSize="{Binding LyricsSize}" ShowPianoRollLines="{Binding ShowGridLines}" ReduceEffects="{Binding ReduceEffects}" />
-    <Border IsVisible="{Binding IsPaused}" Background="#88000000">
+    <!-- Developer builds: no dimming while paused, so the note styles can be checked on a frozen frame. -->
+    <Border IsVisible="{Binding IsPaused}" Classes="pause" Classes.clear="{x:Static l:BuildInfo.IsDeveloper}">
+      <Border.Styles>
+        <Style Selector="Border.pause">
+          <Setter Property="Background" Value="#88000000" />
+        </Style>
+        <Style Selector="Border.pause.clear">
+          <Setter Property="Background" Value="Transparent" />
+        </Style>
+      </Border.Styles>
       <TextBlock Classes="beamer" Text="{l:T display.paused}" FontSize="96" FontWeight="{StaticResource WeightBold}" HorizontalAlignment="Center" VerticalAlignment="Center" />
     </Border>
 

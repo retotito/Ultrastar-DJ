@@ -53,7 +53,16 @@
           <!-- Countdown and pause as on the beamers (same text style), scaled to the box. -->
           <TextBlock Classes="beamer" Text="{Binding CountdownValue}" FontSize="110" FontWeight="{StaticResource WeightBold}"
                      HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsCountdown}" />
-          <Border Background="#88000000" IsVisible="{Binding IsPaused}">
+          <!-- Developer builds: no dimming while paused, so the note styles can be checked on a frozen frame. -->
+          <Border IsVisible="{Binding IsPaused}" Classes="pause" Classes.clear="{x:Static l:BuildInfo.IsDeveloper}">
+            <Border.Styles>
+              <Style Selector="Border.pause">
+                <Setter Property="Background" Value="#88000000" />
+              </Style>
+              <Style Selector="Border.pause.clear">
+                <Setter Property="Background" Value="Transparent" />
+              </Style>
+            </Border.Styles>
             <TextBlock Classes="beamer" Text="{l:T game_player.paused}" FontSize="40" FontWeight="{StaticResource WeightBold}" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
           <!-- Elapsed / remaining and the progress line, as at the bottom of the beamer. -->
