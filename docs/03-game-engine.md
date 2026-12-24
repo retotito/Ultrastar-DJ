@@ -193,11 +193,15 @@ sparkles, no 100 % star burst, no golden shimmer, no star shower on the score sc
 stay. Never switched on by itself: each display reports the time between its frames (`Game.FrameMonitor`); after a
 song in which at least one frame in twenty took over 50 ms (at least 300 frames drawn), the DJ window shows once per
 run a 10 s hint "The displays stuttered during this song" with **Open Settings** and **Ignore**. Every song logs its
-frame counts. Golden: gold tint + border, glow, shimmer (1.4 s). Rap and freestyle use hues no player has (players blue/red/green/yellow, golden gold). Rap (magenta `#E040FB`,
-badge R; golden rap: badge ★, border and glow gold, inside and fill magenta) and freestyle (teal `#2DD4BF`, badge F) look like golden in their hue — 20 % tint, solid 2 px
-border, soft glow, no shimmer (a 12 % tint with a dashed border was hard to see). No sung fill: lit — a rap hit (any
-voice), the player heard on a freestyle note (not scored) — the whole bar fills (70 %, ease-out) while its glow flares
-(peak at 40 % of 0.5 s) and settles, like the correct pulse; the badge turns white (`DrawLit`). ≥ 50 % correct → border pulse (white; gold for golden) peaking at 40 % of 0.5 s, then a lasting glow.
+frame counts. Every bar's border and glow are the player's colour, and so is every fill — with several singers each note says who
+sings; the inside says what it is. Golden: a gold tint shimmering (1.4 s) and a thin gold line inside the border; the
+sung fill is the player's colour with gold sparkles. Rap: diagonal stripes in the player's colour ("speak, no pitch");
+freestyle: two rows of dots ("free, not scored"). Neither has a sung fill: lit — a rap hit (any voice), the player heard
+on a freestyle note — the whole bar fills with the player's colour (rap 70 %, freestyle 45 %), fading in (ease-out)
+while the glow flares (peak at 40 % of 0.5 s) and settles; the pattern stays faintly visible. Golden rap: rap plus the
+gold line, gold sparkles once lit. Badges above the bar's right end, always the same colour: R and F white, a gold R for
+golden rap, a gold ★ for golden (`DrawLit`, `DrawBadge`). Each type's own colour on border and fill (tried first) made two
+singers' lanes look alike. ≥ 50 % correct → border pulse (white; gold for golden) peaking at 40 % of 0.5 s, then a lasting glow.
 Correct fill = player colour 85 % inside the bar (golden: gold); wrong = player colour 50 % on the sung row.
 Grid lines (Settings → **Grid lines**, default on, live): a stave as in USDX — a semitone is half a line spacing, so one
 faint line runs through the middle of every second row (8 or 6 lines); notes sit alternately on a line and between two.
@@ -402,8 +406,8 @@ static int PitchToRow(int pitch, double avg, int rowCount)
 }
 ```
 
-Styles: normal = white/black bar (setting), golden = gold with pulsing glow, rap = dashed border,
-freestyle = dashed border (rap magenta, freestyle teal); syllable text centred inside when `lengthBeats ≥ 2`. Bars have min height
+Styles: border and fill always the player's colour; normal = white/black bar (setting), golden = gold tint and inner
+gold line, rap = stripes, freestyle = dots (see above); syllable text centred inside when `lengthBeats ≥ 2`. Bars have min height
 (readability floor) and rounded corners (8 px for ≤ 2 players, 4 px for 3–4).
 
 Lanes share the height above the lyrics; a lone singer's lane is no taller than one of two and sits centred (stretched
