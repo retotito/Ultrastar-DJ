@@ -49,8 +49,8 @@
       <SolidColorBrush x:Key="BrushStateSelected" Color="{DynamicResource SystemAccentColor}" Opacity="0.6" />
       <SolidColorBrush x:Key="BrushStateSelectedHover" Color="{DynamicResource SystemAccentColor}" Opacity="0.8" />
       <SolidColorBrush x:Key="BrushStatePressed" Color="{DynamicResource SystemAccentColor}" Opacity="0.9" />
-      <!-- Song list hover: a light accent wash, so it reads as a step towards the selected row (a grey hover did not). -->
-      <SolidColorBrush x:Key="BrushSongRowHover" Color="{DynamicResource SystemAccentColor}" Opacity="0.25" />
+      <!-- Song list and drop-down hover: a light accent wash, a step towards selected (a grey hover did not read as one). -->
+      <SolidColorBrush x:Key="BrushListHover" Color="{DynamicResource SystemAccentColor}" Opacity="0.25" />
       <!-- A library filter or the search in use: opaque light blue, so the search's clear X can match it exactly -->
       <SolidColorBrush x:Key="BrushFilterActive" Color="#1D3A52" />
       <!-- Zebra stripe: on-surface at 4%, as in the prototype -->
@@ -152,7 +152,7 @@
       <SolidColorBrush x:Key="BrushStateSelected" Color="{DynamicResource SystemAccentColor}" Opacity="0.4" />
       <SolidColorBrush x:Key="BrushStateSelectedHover" Color="{DynamicResource SystemAccentColor}" Opacity="0.6" />
       <SolidColorBrush x:Key="BrushStatePressed" Color="{DynamicResource SystemAccentColor}" Opacity="0.7" />
-      <SolidColorBrush x:Key="BrushSongRowHover" Color="{DynamicResource SystemAccentColor}" Opacity="0.15" />
+      <SolidColorBrush x:Key="BrushListHover" Color="{DynamicResource SystemAccentColor}" Opacity="0.15" />
       <SolidColorBrush x:Key="BrushFilterActive" Color="#E3EDFB" />
       <Color x:Key="ColorTableRowAlt">#0A000000</Color>
       <Color x:Key="ColorRequest">#E6F4EA</Color>

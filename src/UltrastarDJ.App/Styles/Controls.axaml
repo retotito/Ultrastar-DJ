@@ -89,6 +89,11 @@
     <Setter Property="Cursor" Value="Hand" />
   </Style>
 
+  <!-- Drop-down entries hover in the same light accent blue as the song list (the selected entry keeps Fluent's look). -->
+  <Style Selector="ComboBoxItem:pointerover:not(:selected) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushListHover}" />
+  </Style>
+
   <!-- The app's disabled state: dimmed to OpacityDisabled, normal arrow (Fluent's own disabled look is too subtle) -->
   <Style Selector=":is(Button):disabled, ComboBox:disabled, ToggleSwitch:disabled, CheckBox:disabled, Slider:disabled, c|MeterFader:disabled, TextBox:disabled, MenuItem:disabled, ComboBoxItem:disabled">
     <Setter Property="Opacity" Value="{StaticResource OpacityDisabled}" />

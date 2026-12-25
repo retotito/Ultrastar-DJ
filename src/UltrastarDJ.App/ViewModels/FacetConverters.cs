@@ -25,6 +25,25 @@ public static class FacetConverters
         var e => e.ToString() ?? "",
     });
 
+    /// <summary>
+    /// What a typed letter matches in an open filter list (<c>TextSearch.TextBinding</c>): the entry's name, never the
+    /// no-filter entry at the top — "Language" caught every L. Empty text would fall back to ToString, so that entry
+    /// gets a zero-width space no key types.
+    /// </summary>
+    public static readonly IValueConverter SearchText = new FuncValueConverter<object?, string>(e => e switch
+    {
+        LibraryViewModel.AnyLanguage or LibraryViewModel.AnyGenre => NoMatch,
+        RatingOption r when IsAnyRating(r) => NoMatch,
+        RatingOption r => r.Text,
+        SourceOption { Key: SourceOption.AllKey } => NoMatch,
+        SourceOption s => s.Text,
+        _ => e?.ToString() ?? NoMatch,
+    });
+
+    private const string NoMatch = "\u200B";
+
+    private static bool IsAnyRating(RatingOption r) => r is { Stars: null, Favourites: false, Duets: false, Broken: false, Blacklisted: false };
+
     /// <summary>Entries that would show nothing (and unplugged sources) are greyed, still selectable.</summary>
     public static readonly IMultiValueConverter Opacity = new FacetConverter(opacity: true);
 
@@ -42,12 +61,14 @@ public static class FacetConverters
             int count = Count(entry, values.Count > 1 ? values[1] as SongFacets : null, parameter as string);
             if (!opacity)
             {
-                // Rating entries with an icon draw it themselves: their text is just the label.
+                // Rating entries with an icon draw it themselves: their text is just the label. The no-filter entry reads
+                // "All …" in the open list (the closed box keeps the filter's name, see Name).
                 string label = entry switch
                 {
+                    RatingOption r when IsAnyRating(r) => L.T("library.filter_all_ratings"),
                     RatingOption r => r.Text,
-                    LibraryViewModel.AnyLanguage => L.T("library.filter_language"),
-                    LibraryViewModel.AnyGenre => L.T("library.filter_genre"),
+                    LibraryViewModel.AnyLanguage => L.T("library.filter_all_languages"),
+                    LibraryViewModel.AnyGenre => L.T("library.filter_all_genres"),
                     _ => entry.ToString() ?? "",
                 };
                 return $"{label} ({count.ToString("N0", culture)})";

@@ -13,7 +13,7 @@ namespace UltrastarDJ.App.Localization;
 public static class Shortcuts
 {
     /// <summary>
-    /// "Cmd+P" → "⌘P" / "Ctrl+P", "Shift+Q" → "⇧Q" / "Shift+Q". Key names as the keyboard says them in the app's
+    /// "Cmd+P" → "⌘P" / "Ctrl+P", "Shift+Q" → "⇧Q" / "Shift+Q", "Cmd+Shift+X" → "⇧⌘X" (macOS order) / "Ctrl+Shift+X". Key names as the keyboard says them in the app's
     /// language — "Strg" and "Leertaste" on a German one; macOS keeps its symbols (⌘ ⇧, Enter as ↩).
     /// </summary>
     public static string Show(string keys)
@@ -21,7 +21,7 @@ public static class Shortcuts
         string text = Regex.Replace(keys, @"\bSpace\b", L.T("keys.space"));
         if (OperatingSystem.IsMacOS())
         {
-            return Regex.Replace(text, @"\bEnter\b", "↩").Replace("Cmd+", "⌘", StringComparison.Ordinal).Replace("Shift+", "⇧", StringComparison.Ordinal);
+            return Regex.Replace(text, @"\bEnter\b", "↩").Replace("Cmd+Shift+", "⇧⌘", StringComparison.Ordinal).Replace("Cmd+", "⌘", StringComparison.Ordinal).Replace("Shift+", "⇧", StringComparison.Ordinal);
         }
 
         return Regex.Replace(text, @"\bEnter\b", L.T("keys.enter"))

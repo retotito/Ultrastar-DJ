@@ -19,7 +19,7 @@ public static class ShortcutList
             ("/  ·  Cmd+F", "shortcuts.search"),
             ("↓  ·  Enter", "shortcuts.search_to_list"),
             ("Esc", "shortcuts.search_clear"),
-            ("X", "shortcuts.clear_filters")),
+            ("Cmd+Shift+X", "shortcuts.clear_filters")),
         Group("shortcuts.group_song",
             ("↑ ↓", "shortcuts.song_move"),
             ("Enter", "shortcuts.song_preview"),

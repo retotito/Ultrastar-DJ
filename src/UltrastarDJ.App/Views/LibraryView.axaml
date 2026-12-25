@@ -18,7 +18,7 @@
     </Style>
     <!-- Hover in the accent blue, lighter than selected; the selected row keeps its own hover (repeated after this). -->
     <Style Selector="ListBox#SongList ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource BrushSongRowHover}" />
+      <Setter Property="Background" Value="{DynamicResource BrushListHover}" />
     </Style>
     <Style Selector="ListBox#SongList ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource BrushStateSelectedHover}" />
@@ -31,6 +31,13 @@
     <Style Selector="TextBox.active /template/ Border#PART_BorderElement">
       <Setter Property="Background" Value="{DynamicResource BrushFilterActive}" />
       <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+    </Style>
+    <!-- The no-filter entry at the top of each open filter list ("All languages"): grey, with a line under it — a reset,
+         not a value. Set on the template's presenter, where Fluent's hover / selected looks set theirs. -->
+    <Style Selector="ComboBox.filter ComboBoxItem:nth-child(1) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{DynamicResource BrushOnSurfaceVariant}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BrushOutlineVariant}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
     </Style>
     <Style Selector="Button.clearfilters.active c|Icon">
       <Setter Property="Foreground" Value="{DynamicResource BrushWarning}" />
@@ -68,7 +75,7 @@
             <c:Icon Glyph="close" FontSize="{StaticResource IconSm}" />
           </Button>
         </Panel>
-        <ComboBox Grid.Column="1" ItemsSource="{Binding Ratings}" c:FitWidestItem.IsEnabled="True" c:FitWidestItem.Suffix=" (88,888)" SelectedItem="{Binding Rating}" Classes.active="{Binding IsRatingActive}" MinWidth="110" Margin="0,0,8,0" ToolTip.Tip="{l:T library.popularity_usdb_100_499}">
+        <ComboBox Grid.Column="1" ItemsSource="{Binding Ratings}" c:FitWidestItem.IsEnabled="True" c:FitWidestItem.Suffix=" (88,888)" Classes="filter" SelectedItem="{Binding Rating}" TextSearch.TextBinding="{ReflectionBinding Converter={x:Static vm:FacetConverters.SearchText}}" Classes.active="{Binding IsRatingActive}" MinWidth="110" Margin="0,0,8,0" ToolTip.Tip="{l:T library.popularity_usdb_100_499}">
           <!-- Closed box: just the name; the counts are for choosing, in the open list. -->
           <ComboBox.SelectionBoxItemTemplate>
             <DataTemplate x:DataType="vm:RatingOption">
@@ -102,7 +109,7 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-        <ComboBox Grid.Column="2" ItemsSource="{Binding Languages}" c:FitWidestItem.IsEnabled="True" c:FitWidestItem.Suffix=" (88,888)" SelectedItem="{Binding Language}" Classes.active="{Binding IsLanguageActive}" MinWidth="120" Margin="0,0,8,0" ToolTip.Tip="{l:T library.language}">
+        <ComboBox Grid.Column="2" ItemsSource="{Binding Languages}" c:FitWidestItem.IsEnabled="True" c:FitWidestItem.Suffix=" (88,888)" Classes="filter" SelectedItem="{Binding Language}" TextSearch.TextBinding="{ReflectionBinding Converter={x:Static vm:FacetConverters.SearchText}}" Classes.active="{Binding IsLanguageActive}" MinWidth="120" Margin="0,0,8,0" ToolTip.Tip="{l:T library.language}">
           <!-- Closed box: just the name; the counts are for choosing, in the open list. -->
           <ComboBox.SelectionBoxItemTemplate>
             <DataTemplate x:DataType="x:String">
@@ -135,7 +142,7 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-        <ComboBox Grid.Column="3" ItemsSource="{Binding Genres}" c:FitWidestItem.IsEnabled="True" c:FitWidestItem.Suffix=" (88,888)" SelectedItem="{Binding Genre}" Classes.active="{Binding IsGenreActive}" MinWidth="120" Margin="0,0,8,0" ToolTip.Tip="{l:T library.genre}">
+        <ComboBox Grid.Column="3" ItemsSource="{Binding Genres}" c:FitWidestItem.IsEnabled="True" c:FitWidestItem.Suffix=" (88,888)" Classes="filter" SelectedItem="{Binding Genre}" TextSearch.TextBinding="{ReflectionBinding Converter={x:Static vm:FacetConverters.SearchText}}" Classes.active="{Binding IsGenreActive}" MinWidth="120" Margin="0,0,8,0" ToolTip.Tip="{l:T library.genre}">
           <!-- Closed box: just the name; the counts are for choosing, in the open list. -->
           <ComboBox.SelectionBoxItemTemplate>
             <DataTemplate x:DataType="x:String">
@@ -168,7 +175,7 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-        <ComboBox Grid.Column="4" ItemsSource="{Binding Sources}" c:FitWidestItem.IsEnabled="True" c:FitWidestItem.Suffix=" (88,888)" SelectedItem="{Binding Source}" Classes.active="{Binding IsSourceActive}" MinWidth="140" ToolTip.Tip="{l:T library.song_source}">
+        <ComboBox Grid.Column="4" ItemsSource="{Binding Sources}" c:FitWidestItem.IsEnabled="True" c:FitWidestItem.Suffix=" (88,888)" Classes="filter" SelectedItem="{Binding Source}" TextSearch.TextBinding="{ReflectionBinding Converter={x:Static vm:FacetConverters.SearchText}}" Classes.active="{Binding IsSourceActive}" MinWidth="140" ToolTip.Tip="{l:T library.song_source}">
           <!-- Closed box: just the name; the counts are for choosing, in the open list. -->
           <ComboBox.SelectionBoxItemTemplate>
             <DataTemplate x:DataType="vm:SourceOption">
@@ -201,9 +208,9 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-        <!-- Always in place (nothing shifts when a filter is set); dimmed while there is nothing to clear, orange while there is. X clears from anywhere but a text box. -->
+        <!-- Always in place (nothing shifts when a filter is set); dimmed while there is nothing to clear, orange while there is. ⇧⌘X / Ctrl+Shift+X clears from anywhere, also while typing. -->
         <Button Grid.Column="5" Classes="text clearfilters" Classes.active="{Binding HasActiveFilters}" Margin="8,0,0,0" Command="{Binding ClearFiltersCommand}"
-                ToolTip.Tip="{l:TK library.clear_search_filters_rating, Keys=X}">
+                ToolTip.Tip="{l:TK library.clear_search_filters_rating, Keys=Cmd+Shift+X}">
           <c:Icon Glyph="filter_list_off" FontSize="{StaticResource IconSm}" VerticalAlignment="Center" />
         </Button>
       </Grid>

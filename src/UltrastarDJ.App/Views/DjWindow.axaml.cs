@@ -213,9 +213,17 @@ public sealed partial class DjWindow : Window
 
     // ── Keyboard shortcuts (docs/04-ui.md "Keyboard shortcuts"; the list for the overview: ShortcutList) ──
     // The game takes the command key (⌘ / Ctrl) — nothing starts or stops it by accident while the DJ types or browses;
-    // those work while typing too. Single keys only when no text field has the focus: there they are letters.
+    // those work while typing too. Single keys (and Space) only when no text field has the focus and no drop-down is
+    // open: there they are letters (an open drop-down jumps to the entry starting with the letter). One rule for the
+    // whole window — the search, the filters, and every text box / drop-down in the panels, popovers and Details.
 
-    private bool Typing => FocusManager?.GetFocusedElement() is TextBox;
+    private bool Typing => FocusManager?.GetFocusedElement() switch
+    {
+        TextBox => true,
+        ComboBox box => box.IsDropDownOpen,
+        ComboBoxItem => true,
+        _ => false,
+    };
 
     private bool OnShortcut(KeyEventArgs e)
     {
@@ -278,9 +286,6 @@ public sealed partial class DjWindow : Window
             case Key.Escape when vm.PanelContent is not null:
                 vm.ClosePanelCommand.Execute(null);
                 return true;
-            case Key.X:
-                Run(vm.Library.ClearFiltersCommand);
-                return true;
         }
 
         return PanelOf(e.Key) is { } panel && OpenPanel(vm, panel);
@@ -293,6 +298,11 @@ public sealed partial class DjWindow : Window
         NowPlayingViewModel game = vm.NowPlaying;
         switch (e.Key)
         {
+            // ⇧⌘X / Ctrl+Shift+X: clear the search and all filters — also while typing in the search or with a
+            // drop-down open. Not ⌘X / Ctrl+X: that is Cut.
+            case Key.X when e.KeyModifiers.HasFlag(KeyModifiers.Shift):
+                Run(vm.Library.ClearFiltersCommand);
+                return true;
             case Key.F:
                 FocusSearch(vm);
                 return true;
