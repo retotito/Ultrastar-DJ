@@ -47,12 +47,18 @@ public sealed class GameOverlayControl : Control
     private const double LeadInRoom = 22;
 
     // ── Note bar look (prototype NoteLane.svelte) ──
-    private sealed record BarLook(IBrush Background, Color Border);
-    private static readonly BarLook WhiteBars = new(new SolidColorBrush(Color.FromArgb(46, 255, 255, 255)), Color.FromArgb(89, 255, 255, 255));
-    private static readonly BarLook BlackBars = new(new SolidColorBrush(Color.FromArgb(115, 0, 0, 0)), Color.FromArgb(140, 255, 255, 255));
+    private sealed record BarLook(IBrush Background);
+    private static readonly BarLook WhiteBars = new(new SolidColorBrush(Color.FromArgb(46, 255, 255, 255)));
+    private static readonly BarLook BlackBars = new(new SolidColorBrush(Color.FromArgb(115, 0, 0, 0)));
     private static readonly Color Gold = Color.FromRgb(255, 210, 60);
     private static readonly IBrush GoldBarBg = new SolidColorBrush(Gold, 0.2);
-    // Golden: a thin gold line inside the player's border (the border itself says who sings).
+    // Every bar's outer border: the player's colour, the correct pulse, a lit rap / freestyle note's flare.
+    private const double BorderPx = 3;
+    // A subtle dark shadow outside every bar (off with Reduce effects); transparent inside, so it does not darken the
+    // see-through bar.
+    private static readonly BoxShadows DarkShadow = new(new BoxShadow { Blur = 10, Color = Color.FromArgb(140, 0, 0, 0) });
+    // Golden: a thin gold line inside the player's border (the border itself says who sings), clear of it.
+    private const double GoldInset = BorderPx + 1;
     private static readonly Pen GoldInnerPen = new(new SolidColorBrush(Gold, 0.9), 1.5);
     private static readonly IBrush BadgeBg = new SolidColorBrush(Colors.Black, 0.6);
     private static readonly IBrush GoldBadge = new SolidColorBrush(Gold);
@@ -338,6 +344,17 @@ public sealed class GameOverlayControl : Control
             }
         }
 
+        // First every bar's subtle dark shadow, so bars read on bright video — all before any bar, so a neighbour's
+        // shadow never lies over a bar close beside it. (A dark outline as well was tried: it worked, but looked heavy.)
+        if (!plain)
+        {
+            foreach (NoteBox box in cache.Boxes)
+            {
+                RoundedRect edge = new RoundedRect(BoxRect(box, lane, rowH, barH), radius).Inflate(BorderPx / 2, BorderPx / 2);
+                ctx.DrawRectangle(Brushes.Transparent, null, edge, DarkShadow);
+            }
+        }
+
         // Bars with their correct fill inside, syllable and badge.
         foreach (NoteBox box in cache.Boxes)
         {
@@ -361,7 +378,8 @@ public sealed class GameOverlayControl : Control
                 continue;
             }
 
-            using (ctx.PushClip(rr))
+            // The fill stays inside the border (the stroke's inner half lies within the bar's edge).
+            using (ctx.PushClip(rr.Deflate(BorderPx / 2, BorderPx / 2)))
             {
                 IBrush fill = paint.Fill;
                 foreach ((double from, double to, BeatResult result) in SungSegments(box.Note, state, sungBeat))
@@ -582,8 +600,8 @@ public sealed class GameOverlayControl : Control
                     ctx.DrawRectangle(GoldBarBg, null, rr);
                 }
 
-                ctx.DrawRectangle(Brushes.Transparent, BorderPen(paint, look), rr, Halo(paint.Glow, plain));
-                ctx.DrawRectangle(null, GoldInnerPen, rr.Deflate(3, 3));
+                ctx.DrawRectangle(Brushes.Transparent, paint.Border, rr, Halo(paint.Glow, plain));
+                ctx.DrawRectangle(null, GoldInnerPen, rr.Deflate(GoldInset, GoldInset));
 
                 if (correct)
                 {
@@ -614,11 +632,8 @@ public sealed class GameOverlayControl : Control
 
             default:
                 // Normal: see-through (white or black style), border tinted with the player's colour, soft glow.
-                ctx.DrawRectangle(look.Background, BorderPen(paint, look), rr, Halo(paint.Glow, plain));
-                if (correct)
-                {
-                    DrawPulse(ctx, rr, Colors.White, pos - state.CorrectSince[note.StartBeat], golden: false, plain);
-                }
+                // No white flash once ≥ 50 % is right (tried): it took the player's colour off the border and drew the eye.
+                ctx.DrawRectangle(look.Background, paint.Border, rr, Halo(paint.Glow, plain));
 
                 break;
         }
@@ -638,7 +653,7 @@ public sealed class GameOverlayControl : Control
             ? (Lerp(0.6, 1, t / 0.4), Lerp(0, golden ? 0.75 : 0.5, t / 0.4), Lerp(0, golden ? 14 : 10, t / 0.4))
             : (Lerp(1, golden ? 0.9 : 0.7, (t - 0.4) / 0.6), Lerp(golden ? 0.75 : 0.5, golden ? 0.4 : 0.25, (t - 0.4) / 0.6), Lerp(golden ? 14 : 10, golden ? 8 : 6, (t - 0.4) / 0.6));
         // A transparent fill, not null: Avalonia draws no shadow for an unfilled shape (the glow never showed).
-        ctx.DrawRectangle(Brushes.Transparent, new Pen(new SolidColorBrush(color, border), 2), rr, plain ? default : GlowOf(color, glow, blur));
+        ctx.DrawRectangle(Brushes.Transparent, new Pen(new SolidColorBrush(color, border), BorderPx), rr, plain ? default : GlowOf(color, glow, blur));
     }
 
     private static void DrawSyllable(DrawingContext ctx, NoteBox box, Rect rect)
@@ -653,7 +668,6 @@ public sealed class GameOverlayControl : Control
         ctx.DrawText(text, at);
     }
 
-    private static Pen BorderPen(PlayerPaint paint, BarLook look) => ReferenceEquals(look, BlackBars) ? paint.BorderOnBlack : paint.BorderOnWhite;
 
     /// <summary>
     /// Rap and freestyle: the player's border and glow like every note (who sings); the inside says what it is — rap
@@ -689,19 +703,19 @@ public sealed class GameOverlayControl : Control
 
         if (!lit || k >= 1)
         {
-            ctx.DrawRectangle(Brushes.Transparent, BorderPen(paint, look), rr, Halo(lit ? paint.SettledGlow : paint.Glow, plain));
+            ctx.DrawRectangle(Brushes.Transparent, paint.Border, rr, Halo(lit ? paint.SettledGlow : paint.Glow, plain));
         }
         else
         {
             (double border, double glow, double blur) = k < 0.4
                 ? (Lerp(0.5, 1, k / 0.4), Lerp(0, 0.85, k / 0.4), Lerp(0, 18, k / 0.4))
                 : (Lerp(1, 0.8, (k - 0.4) / 0.6), Lerp(0.85, 0.35, (k - 0.4) / 0.6), Lerp(18, 6, (k - 0.4) / 0.6));
-            ctx.DrawRectangle(Brushes.Transparent, new Pen(new SolidColorBrush(paint.Color, border), 2), rr, plain ? default : GlowOf(paint.Color, glow, blur));
+            ctx.DrawRectangle(Brushes.Transparent, new Pen(new SolidColorBrush(paint.Color, border), BorderPx), rr, plain ? default : GlowOf(paint.Color, glow, blur));
         }
 
         if (golden)
         {
-            ctx.DrawRectangle(null, GoldInnerPen, rr.Deflate(3, 3));
+            ctx.DrawRectangle(null, GoldInnerPen, rr.Deflate(GoldInset, GoldInset));
         }
     }
 
@@ -776,11 +790,6 @@ public sealed class GameOverlayControl : Control
         return new(new BoxShadow { Blur = blur * 0.7, Color = Tint(alpha * 2.5) }, [new BoxShadow { Blur = blur * 2.2, Color = Tint(alpha * 1.4) }]);
     }
 
-    /// <summary>CSS color-mix: <paramref name="share"/> of <paramref name="a"/>, the rest <paramref name="b"/> (alpha too).</summary>
-    private static Color Mix(Color a, Color b, double share)
-        => Color.FromArgb(
-            (byte)Lerp(b.A, a.A, share), (byte)Lerp(b.R, a.R, share), (byte)Lerp(b.G, a.G, share), (byte)Lerp(b.B, a.B, share));
-
     private static double Lerp(double from, double to, double t) => from + (to - from) * t;
 
     /// <summary>Everything a lane draws in a player's colour, built once per colour (no per-frame brushes or pens).</summary>
@@ -800,8 +809,8 @@ public sealed class GameOverlayControl : Control
         public IBrush DotOnFill { get; } = new SolidColorBrush(Colors.White, 0.35);
         public BoxShadows SettledGlow { get; } = GlowOf(c, 0.35, 6);
         public IBrush Wrong { get; } = new SolidColorBrush(c, 0.5);
-        public Pen BorderOnWhite { get; } = new(new SolidColorBrush(Mix(c, WhiteBars.Border, 0.55)), 2);
-        public Pen BorderOnBlack { get; } = new(new SolidColorBrush(Mix(c, BlackBars.Border, 0.55)), 2);
+        // The player's colour itself, opaque: mixed with the bars' see-through white it came out lighter than the fill.
+        public Pen Border { get; } = new(new SolidColorBrush(c), BorderPx);
         public BoxShadows Glow { get; } = GlowOf(c, 0.3, 7);
         public IBrush TextGlow { get; } = new SolidColorBrush(c, 0.35);
         public IBrush StarHalo { get; } = new SolidColorBrush(c, 0.85);
@@ -815,9 +824,9 @@ public sealed class GameOverlayControl : Control
     private PlayerPaint Paint(Color c) => _paint.TryGetValue(c, out PlayerPaint? p) ? p : _paint[c] = new PlayerPaint(c);
 
     // The settled state of the correct pulse (t ≥ 1) is constant: drawn with fixed objects.
-    private static readonly Pen SettledWhite = new(new SolidColorBrush(Colors.White, 0.7), 2);
+    private static readonly Pen SettledWhite = new(new SolidColorBrush(Colors.White, 0.7), BorderPx);
     private static readonly BoxShadows SettledWhiteGlow = GlowOf(Colors.White, 0.25, 6);
-    private static readonly Pen SettledGold = new(new SolidColorBrush(Color.FromRgb(255, 215, 0), 0.9), 2);
+    private static readonly Pen SettledGold = new(new SolidColorBrush(Color.FromRgb(255, 215, 0), 0.9), BorderPx);
     private static readonly BoxShadows SettledGoldGlow = GlowOf(Color.FromRgb(255, 215, 0), 0.4, 8);
 
     private static Rect BoxRect(NoteBox box, Rect lane, double rowH, double barH)

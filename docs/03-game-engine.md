@@ -193,7 +193,11 @@ sparkles, no 100 % star burst, no golden shimmer, no star shower on the score sc
 stay. Never switched on by itself: each display reports the time between its frames (`Game.FrameMonitor`); after a
 song in which at least one frame in twenty took over 50 ms (at least 300 frames drawn), the DJ window shows once per
 run a 10 s hint "The displays stuttered during this song" with **Open Settings** and **Ignore**. Every song logs its
-frame counts. Every bar's border and glow are the player's colour, and so is every fill — with several singers each note says who
+frame counts. Every bar's border (3 px, `BorderPx`, the player's colour opaque — mixed with the bar's see-through white it was
+lighter than the fill) and glow are the player's colour; a sung fill stays inside the border. Under every bar a
+subtle dark shadow (blur 10, black 55 %; off with Reduce effects), transparent inside, so bars read on bright video;
+drawn for the whole lane before any bar, so a neighbour's shadow never lies over a bar close beside it (a dark
+outline as well worked but looked heavy), and so is every fill — with several singers each note says who
 sings; the inside says what it is. Golden: a gold tint shimmering (1.4 s) and a thin gold line inside the border; the
 sung fill is the player's colour with gold sparkles. Rap: diagonal stripes in the player's colour ("speak, no pitch");
 freestyle: two rows of dots ("free, not scored"). Neither has a sung fill: lit — a rap hit (any voice), the player heard
@@ -201,7 +205,8 @@ on a freestyle note — the whole bar fills with the player's colour (rap 70 %, 
 while the glow flares (peak at 40 % of 0.5 s) and settles; the pattern stays faintly visible. Golden rap: rap plus the
 gold line, gold sparkles once lit. Badges above the bar's right end, always the same colour: R and F white, a gold R for
 golden rap, a gold ★ for golden (`DrawLit`, `DrawBadge`). Each type's own colour on border and fill (tried first) made two
-singers' lanes look alike. ≥ 50 % correct → border pulse (white; gold for golden) peaking at 40 % of 0.5 s, then a lasting glow.
+singers' lanes look alike. ≥ 50 % correct → golden notes' border pulses gold (normal notes no longer flash white: it took the player's colour
+off the border and drew the eye) peaking at 40 % of 0.5 s, then a lasting glow.
 Correct fill = player colour 85 % inside the bar (golden: gold); wrong = player colour 50 % on the sung row.
 Grid lines (Settings → **Grid lines**, default on, live): a stave as in USDX — a semitone is half a line spacing, so one
 faint line runs through the middle of every second row (8 or 6 lines); notes sit alternately on a line and between two.
