@@ -72,6 +72,9 @@ public sealed class Spinner : Control
 
     public override void Render(DrawingContext context)
     {
+        // Drawn means shown: also when a parent became visible (Songbook's "Connecting…" row), which changes
+        // neither this control's IsVisible nor its attachment — the two places that started it before.
+        Animate();
         Size size = Bounds.Size;
         double r = Math.Min(size.Width, size.Height) / 2 - Thickness;
         if (r <= 0)

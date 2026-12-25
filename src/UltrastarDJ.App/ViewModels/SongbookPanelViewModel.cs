@@ -13,8 +13,19 @@ public sealed partial class SongbookPanelViewModel : ViewModelBase, IDisposable
     private readonly NotificationService _notifications;
     private bool _loading;
 
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanChangeConnect))] private bool _isRunning;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanChangeConnect))] private bool _busy;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanChangeConnect), nameof(IsConnecting), nameof(ShowAddress), nameof(ShowPublicStatus))] private bool _isRunning;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanChangeConnect), nameof(IsConnecting), nameof(ShowAddress), nameof(ShowPublicStatus))] private bool _busy;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsConnecting), nameof(ShowAddress), nameof(ShowPublicStatus))] private bool _publicConnecting;
+    /// <summary>The one address the QR code holds (as on the game display): Wi-Fi's best one, or the public link once up.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasGuestUrl))] private string? _guestUrl;
+    public bool HasGuestUrl => GuestUrl is not null;
+
+    /// <summary>Starting (Wi-Fi: a moment; public link: until Cloudflare answers) or reconnecting: a spinner instead of the address.</summary>
+    public bool IsConnecting => (Busy && !IsRunning) || (IsRunning && PublicConnecting);
+    public bool ShowAddress => IsRunning || IsConnecting;
+    /// <summary>Why the link failed (or was lost); while connecting, the spinner's line says it.</summary>
+    public bool ShowPublicStatus => !IsConnecting && PublicStatus.Length > 0;
+    public string ConnectingText => PublicStatus.Length > 0 ? PublicStatus : L.T("songbook.connecting");
 
     /// <summary>Wi-Fi or public link is chosen while the songbook is stopped: switching under running guests' phones would cut them off.</summary>
     public bool CanChangeConnect => !Busy && !IsRunning;
@@ -51,6 +62,10 @@ public sealed partial class SongbookPanelViewModel : ViewModelBase, IDisposable
         ConnectVia = _songbook.PublicLink ? PublicChoice : WifiChoice;
         PublicUrl = _songbook.PublicUrl ?? "";
         PublicStatus = _songbook.PublicStatus;
+        PublicConnecting = _songbook.PublicConnecting;
+        GuestUrl = _songbook.GuestUrl();
+        OnPropertyChanged(nameof(ConnectingText));
+        OnPropertyChanged(nameof(ShowPublicStatus));
         _loading = false;
     }
 

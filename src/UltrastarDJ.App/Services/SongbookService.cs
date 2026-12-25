@@ -192,6 +192,8 @@ public sealed class SongbookService : ISongbookBackend, IAsyncDisposable
     public string? PublicUrl { get; private set; }
     /// <summary>"Connecting…", "Reconnecting…" or why the link failed; empty while it works or is off.</summary>
     public string PublicStatus { get; private set; } = "";
+    /// <summary>The public link is being set up (first start or a reconnect): the panel shows a spinner meanwhile.</summary>
+    public bool PublicConnecting { get; private set; }
 
     /// <summary>
     /// Wi-Fi or public link — one at a time. While running, the active one stops and the other starts: the server
@@ -229,7 +231,7 @@ public sealed class SongbookService : ISongbookBackend, IAsyncDisposable
             return;
         }
 
-        SetPublic(null, _tunnelRetries == 0 ? L.T("songbook.connecting") : L.T("songbook.reconnecting"));
+        SetPublic(null, _tunnelRetries == 0 ? L.T("songbook.connecting") : L.T("songbook.reconnecting"), connecting: true);
         _tunnel ??= new CloudflareTunnel(exe, _log);
         _tunnel.Ended -= OnTunnelEnded;
         _tunnel.Ended += OnTunnelEnded;
@@ -262,7 +264,7 @@ public sealed class SongbookService : ISongbookBackend, IAsyncDisposable
             return;
         }
 
-        SetPublic(null, L.T("songbook.reconnecting"));
+        SetPublic(null, L.T("songbook.reconnecting"), connecting: true);
         _ = Task.Delay(TunnelRetryDelay).ContinueWith(_ => StartTunnelAsync(), TaskScheduler.Default).Unwrap();
     }
 
@@ -277,10 +279,11 @@ public sealed class SongbookService : ISongbookBackend, IAsyncDisposable
         SetPublic(null, "");
     }
 
-    private void SetPublic(string? url, string status)
+    private void SetPublic(string? url, string status, bool connecting = false)
     {
         PublicUrl = url;
         PublicStatus = status;
+        PublicConnecting = connecting;
         Notify();
     }
 

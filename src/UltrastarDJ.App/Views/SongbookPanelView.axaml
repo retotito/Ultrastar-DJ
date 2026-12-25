@@ -40,15 +40,23 @@
       </StackPanel>
     </Border>
 
-    <Border Classes="card" IsVisible="{Binding IsRunning}">
+    <!-- While connecting a spinner; then the address and its QR code — in single-screen mode the game display that
+         shows the code is the DJ's own screen, so guests scan it here. -->
+    <Border Classes="card" IsVisible="{Binding ShowAddress}">
       <StackPanel Spacing="{StaticResource Space1}">
         <TextBlock Classes="label" Text="{l:T songbook.address}" />
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space2}" IsVisible="{Binding IsConnecting}">
+          <c:Spinner Width="{StaticResource IconMd}" Height="{StaticResource IconMd}" Stroke="{DynamicResource BrushPrimary}" />
+          <TextBlock Classes="muted" Text="{Binding ConnectingText}" VerticalAlignment="Center" />
+        </StackPanel>
         <SelectableTextBlock Text="{Binding Urls}" FontFamily="{StaticResource FontMono}" FontSize="{StaticResource TextLg}" IsVisible="{Binding IsWifi}" />
         <TextBlock Classes="muted" FontSize="{StaticResource TextXs}" Text="{l:T songbook.several_addresses_several_network}" TextWrapping="Wrap" IsVisible="{Binding IsWifi}" />
         <SelectableTextBlock Text="{Binding PublicUrl}" FontFamily="{StaticResource FontMono}" FontSize="{StaticResource TextSm}" TextWrapping="Wrap"
                              IsVisible="{Binding IsPublic}" />
         <TextBlock Classes="muted" FontSize="{StaticResource TextXs}" Text="{Binding PublicStatus}" TextWrapping="Wrap"
-                   IsVisible="{Binding PublicStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                   IsVisible="{Binding ShowPublicStatus}" />
+        <c:QrCode Text="{Binding GuestUrl}" Width="{StaticResource SongbookQrSize}" Height="{StaticResource SongbookQrSize}"
+                  HorizontalAlignment="Center" Margin="0,8,0,0" IsVisible="{Binding HasGuestUrl}" />
       </StackPanel>
     </Border>
 
