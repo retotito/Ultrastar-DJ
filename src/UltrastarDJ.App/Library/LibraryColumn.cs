@@ -17,7 +17,6 @@ public enum LibraryColumn
     Genre,
     Edition,
     Creator,
-    Bpm,
     Rating,
     Updated,
     Source,
@@ -49,7 +48,6 @@ public static class LibraryColumns
         LibraryColumn.Genre => new GridLength(180),
         LibraryColumn.Edition => new GridLength(160),
         LibraryColumn.Creator => new GridLength(130),
-        LibraryColumn.Bpm => new GridLength(60),
         LibraryColumn.Rating => new GridLength(70),
         // "11. Dez. 2026", "2026年12月11日".
         LibraryColumn.Updated => new GridLength(110),
@@ -69,7 +67,6 @@ public static class LibraryColumns
         LibraryColumn.Genre => SongSort.Genre,
         LibraryColumn.Edition => SongSort.Edition,
         LibraryColumn.Creator => SongSort.Creator,
-        LibraryColumn.Bpm => SongSort.Bpm,
         LibraryColumn.Rating => SongSort.Rating,
         LibraryColumn.Updated => SongSort.Updated,
         LibraryColumn.Source => SongSort.Source,

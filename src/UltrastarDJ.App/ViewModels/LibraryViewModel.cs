@@ -36,7 +36,6 @@ public sealed record LibraryRow(Song Song, string Source, bool IsAvailable, Load
     public string? Edition => Song.Edition;
     public string? Creator => Song.Creator;
     /// <summary>The file's #BPM; USDB catalog entries without a txt yet have none.</summary>
-    public string Bpm => Song.Bpm > 0 ? Song.Bpm.ToString("0", System.Globalization.CultureInfo.InvariantCulture) : "—";
     public bool IsUsdb => Song.UsdbId is not null;
     /// <summary>
     /// When the song came into the library or was corrected: the date with the month as a word ("11 Dec 2026"), the
@@ -259,7 +258,6 @@ public sealed partial class LibraryViewModel : ViewModelBase
     public string GenreHeader => L.T("column.genre") + SortIndicator(SongSort.Genre);
     public string EditionHeader => L.T("column.edition") + SortIndicator(SongSort.Edition);
     public string CreatorHeader => L.T("column.creator") + SortIndicator(SongSort.Creator);
-    public string BpmHeader => L.T("column.bpm") + SortIndicator(SongSort.Bpm);
     public string UpdatedHeader => L.T("column.updated") + SortIndicator(SongSort.Updated);
 
     /// <summary>Column widths and visibility (Layout panel).</summary>
@@ -288,7 +286,6 @@ public sealed partial class LibraryViewModel : ViewModelBase
         OnPropertyChanged(nameof(GenreHeader));
         OnPropertyChanged(nameof(EditionHeader));
         OnPropertyChanged(nameof(CreatorHeader));
-        OnPropertyChanged(nameof(BpmHeader));
         OnPropertyChanged(nameof(UpdatedHeader));
         Refresh();
     }

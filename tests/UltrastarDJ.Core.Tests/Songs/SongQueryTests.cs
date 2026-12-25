@@ -73,12 +73,11 @@ public class SongQueryTests
     }
 
     [Fact]
-    public void Apply_SortByGenreAndBpm()
+    public void Apply_SortByGenre()
     {
-        Song[] songs = [S("B", "X", "a", genre: "Rock") with { Bpm = 120 }, S("A", "Y", "a", genre: "Pop") with { Bpm = 300 }, S("C", "Z", "a") with { Bpm = 90 }];
+        Song[] songs = [S("B", "X", "a", genre: "Rock"), S("A", "Y", "a", genre: "Pop"), S("C", "Z", "a")];
 
         Assert.Equal(["C", "A", "B"], new SongQuery { SortBy = SongSort.Genre }.Apply(songs, id => Labels[id]).Select(s => s.Title));
-        Assert.Equal(["A", "B", "C"], new SongQuery { SortBy = SongSort.Bpm, Descending = true }.Apply(songs, id => Labels[id]).Select(s => s.Title));
     }
 
     [Fact]

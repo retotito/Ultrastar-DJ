@@ -77,8 +77,6 @@ public sealed class LibraryTableLayout : ObservableObject
     public bool ShowCreator => _visible.Contains(LibraryColumn.Creator);
     public GridLength CreatorWidth => WidthOf(LibraryColumn.Creator);
 
-    public bool ShowBpm => _visible.Contains(LibraryColumn.Bpm);
-    public GridLength BpmWidth => WidthOf(LibraryColumn.Bpm);
 
     public bool ShowRating => _visible.Contains(LibraryColumn.Rating);
     public GridLength RatingWidth => WidthOf(LibraryColumn.Rating);

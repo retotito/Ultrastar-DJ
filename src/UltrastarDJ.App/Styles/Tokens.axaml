@@ -255,6 +255,8 @@
   <SolidColorBrush x:Key="BrushOutline" Color="{DynamicResource ColorOutline}" />
   <SolidColorBrush x:Key="BrushOutlineVariant" Color="{DynamicResource ColorOutlineVariant}" />
   <SolidColorBrush x:Key="BrushTableRowAlt" Color="{DynamicResource ColorTableRowAlt}" />
+  <!-- Library table: the faint lines between the columns -->
+  <SolidColorBrush x:Key="BrushTableDivider" Color="{DynamicResource ColorOutlineVariant}" Opacity="0.6" />
   <SolidColorBrush x:Key="BrushRequest" Color="{DynamicResource ColorRequest}" />
   <SolidColorBrush x:Key="BrushYouTubeContainer" Color="{DynamicResource ColorYouTubeContainer}" />
   <SolidColorBrush x:Key="BrushYouTubeOutline" Color="{DynamicResource ColorYouTubeOutline}" />

@@ -40,14 +40,16 @@ public sealed class AppSettingsService
     public (double X, double Y)? NowPlayingPosition => _doc.NowPlayingX is { } x && _doc.NowPlayingY is { } y ? (x, y) : null;
 
     /// <summary>Library columns to show (Layout panel).</summary>
-    public IReadOnlySet<LibraryColumn> VisibleColumns => _doc.VisibleColumns is { } v ? v.ToHashSet() : LibraryColumns.DefaultVisible;
+    public IReadOnlySet<LibraryColumn> VisibleColumns => _doc.VisibleColumns is { } v
+        ? v.Select(name => Enum.TryParse(name, out LibraryColumn c) ? c : (LibraryColumn?)null).OfType<LibraryColumn>().ToHashSet()
+        : LibraryColumns.DefaultVisible;
 
     public void SetColumnVisible(LibraryColumn column, bool visible)
     {
         HashSet<LibraryColumn> set = [.. VisibleColumns];
         if (visible ? set.Add(column) : set.Remove(column))
         {
-            Update(_doc with { VisibleColumns = [.. LibraryColumns.All.Where(set.Contains)] });
+            Update(_doc with { VisibleColumns = [.. LibraryColumns.All.Where(set.Contains).Select(c => c.ToString())] });
         }
     }
 
@@ -133,7 +135,11 @@ public sealed class AppSettingsService
         public double? NowPlayingX { get; init; }
         public double? NowPlayingY { get; init; }
         /// <summary>Null = <see cref="LibraryColumns.DefaultVisible"/> (files written before the Layout panel).</summary>
-        public IReadOnlyList<LibraryColumn>? VisibleColumns { get; init; }
+        /// <remarks>
+        /// Names, not the enum: a column that was removed (BPM) is skipped when read — as an enum value it made the
+        /// whole file unreadable, and every setting fell back to its default.
+        /// </remarks>
+        public IReadOnlyList<string>? VisibleColumns { get; init; }
         public bool ShowBrokenSongs { get; init; }
         /// <summary>Stored inverted, like <see cref="HideGridLines"/>: settings files without it show them.</summary>
         public bool HideBlacklistedSongs { get; init; }

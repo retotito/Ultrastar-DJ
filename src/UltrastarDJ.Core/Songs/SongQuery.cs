@@ -12,7 +12,6 @@ public enum SongSort
     Genre,
     Edition,
     Creator,
-    Bpm,
     /// <summary>Came into the library or was corrected (<see cref="Song.UpdatedUnixSec"/>); unknown counts as oldest.</summary>
     Updated,
 }
@@ -94,7 +93,6 @@ public sealed record SongQuery
             SongSort.Genre => Order(filtered, s => s.Genre ?? ""),
             SongSort.Edition => Order(filtered, s => s.Edition ?? ""),
             SongSort.Creator => Order(filtered, s => s.Creator ?? ""),
-            SongSort.Bpm => Order(filtered, s => s.Bpm),
             SongSort.Updated => Order(filtered, s => s.UpdatedUnixSec ?? 0),
             _ => Order(filtered, s => s.Artist),
         };
