@@ -537,6 +537,7 @@
   "settings.ytdlp_up_to_date": "Al día",
   "settings.ytdlp_update_to": "Actualizar a {0}",
   "shortcuts.button": "Atajos",
+  "shortcuts.clear_filters": "Borrar la búsqueda y todos los filtros",
   "shortcuts.close": "Cerrar el panel o la ventana abierta",
   "shortcuts.display_fullscreen": "Pantalla completa sí / no (o doble clic)",
   "shortcuts.display_game": "Iniciar / pausar, detener el juego",

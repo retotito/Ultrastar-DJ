@@ -278,6 +278,9 @@ public sealed partial class DjWindow : Window
             case Key.Escape when vm.PanelContent is not null:
                 vm.ClosePanelCommand.Execute(null);
                 return true;
+            case Key.X:
+                Run(vm.Library.ClearFiltersCommand);
+                return true;
         }
 
         return PanelOf(e.Key) is { } panel && OpenPanel(vm, panel);

@@ -537,6 +537,7 @@
   "settings.ytdlp_up_to_date": "เป็นเวอร์ชันล่าสุด",
   "settings.ytdlp_update_to": "อัปเดตเป็น {0}",
   "shortcuts.button": "แป้นลัด",
+  "shortcuts.clear_filters": "ล้างการค้นหาและตัวกรองทั้งหมด",
   "shortcuts.close": "ปิดแผงหรือหน้าต่างที่เปิดอยู่",
   "shortcuts.display_fullscreen": "เต็มจอ เปิด / ปิด (หรือดับเบิลคลิก)",
   "shortcuts.display_game": "เริ่ม / หยุดชั่วคราว, หยุดเกม",

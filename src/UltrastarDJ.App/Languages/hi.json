@@ -537,6 +537,7 @@
   "settings.ytdlp_up_to_date": "नवीनतम है",
   "settings.ytdlp_update_to": "{0} पर अपडेट करें",
   "shortcuts.button": "शॉर्टकट",
+  "shortcuts.clear_filters": "खोज और सभी फ़िल्टर हटाएँ",
   "shortcuts.close": "खुला पैनल या विंडो बंद करें",
   "shortcuts.display_fullscreen": "फ़ुलस्क्रीन चालू / बंद (या डबल-क्लिक)",
   "shortcuts.display_game": "गेम शुरू / रोकें, बंद करें",

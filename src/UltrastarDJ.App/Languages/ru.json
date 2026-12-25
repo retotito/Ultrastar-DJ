@@ -537,6 +537,7 @@
   "settings.ytdlp_up_to_date": "Актуальная версия",
   "settings.ytdlp_update_to": "Обновить до {0}",
   "shortcuts.button": "Клавиши",
+  "shortcuts.clear_filters": "Сбросить поиск и все фильтры",
   "shortcuts.close": "Закрыть открытую панель или окно",
   "shortcuts.display_fullscreen": "Полный экран вкл. / выкл. (или двойной щелчок)",
   "shortcuts.display_game": "Старт / пауза, остановить игру",

@@ -537,6 +537,7 @@
   "settings.ytdlp_up_to_date": "已是最新",
   "settings.ytdlp_update_to": "更新到 {0}",
   "shortcuts.button": "快捷键",
+  "shortcuts.clear_filters": "清除搜索和所有筛选",
   "shortcuts.close": "关闭打开的面板或窗口",
   "shortcuts.display_fullscreen": "全屏 开 / 关（或双击）",
   "shortcuts.display_game": "开始 / 暂停、停止游戏",

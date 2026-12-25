@@ -187,6 +187,13 @@ public sealed partial class LibraryViewModel : ViewModelBase
     public bool HasActiveFilters => Search.Length > 0 || Rating?.Stars is not null || Rating?.Favourites == true || Rating?.Broken == true || Rating?.Blacklisted == true || Rating?.Duets == true || Language != AnyLanguage || Genre != AnyGenre
         || Source?.Key is not (null or SourceOption.AllKey);
 
+    // Each filter on its own, so the bar can mark the ones in use (docs/04-ui.md "Library").
+    public bool IsSearchActive => Search.Length > 0;
+    public bool IsRatingActive => Rating is not null && Rating != AnyRating;
+    public bool IsLanguageActive => Language != AnyLanguage;
+    public bool IsGenreActive => Genre != AnyGenre;
+    public bool IsSourceActive => Source?.Key is not (null or SourceOption.AllKey);
+
     [RelayCommand]
     private void ClearSearch() => Search = "";
 
@@ -395,6 +402,11 @@ public sealed partial class LibraryViewModel : ViewModelBase
         Selected = selectedId is null ? null : Rows.FirstOrDefault(r => r.Song.Id == selectedId);
         ShownCount = Rows.Count;
         OnPropertyChanged(nameof(HasActiveFilters));
+        OnPropertyChanged(nameof(IsSearchActive));
+        OnPropertyChanged(nameof(IsRatingActive));
+        OnPropertyChanged(nameof(IsLanguageActive));
+        OnPropertyChanged(nameof(IsGenreActive));
+        OnPropertyChanged(nameof(IsSourceActive));
         ClearFiltersCommand.NotifyCanExecuteChanged();
     }
 

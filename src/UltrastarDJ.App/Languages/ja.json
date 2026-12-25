@@ -537,6 +537,7 @@
   "settings.ytdlp_up_to_date": "最新です",
   "settings.ytdlp_update_to": "{0} に更新",
   "shortcuts.button": "ショートカット",
+  "shortcuts.clear_filters": "検索とすべてのフィルターを解除",
   "shortcuts.close": "開いているパネルやウィンドウを閉じる",
   "shortcuts.display_fullscreen": "全画面 オン / オフ（またはダブルクリック）",
   "shortcuts.display_game": "ゲームの開始 / 一時停止、停止",

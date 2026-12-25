@@ -537,6 +537,7 @@
   "settings.ytdlp_up_to_date": "최신 버전",
   "settings.ytdlp_update_to": "{0}(으)로 업데이트",
   "shortcuts.button": "단축키",
+  "shortcuts.clear_filters": "검색과 모든 필터 지우기",
   "shortcuts.close": "열린 패널이나 창 닫기",
   "shortcuts.display_fullscreen": "전체 화면 켜기 / 끄기(또는 더블클릭)",
   "shortcuts.display_game": "게임 시작 / 일시정지, 정지",

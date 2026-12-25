@@ -23,6 +23,18 @@
     <Style Selector="ListBox#SongList ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource BrushStateSelectedHover}" />
     </Style>
+    <!-- Filters in use: light blue box with an accent border (beats Fluent's hover / focus looks on purpose). -->
+    <Style Selector="ComboBox.active /template/ Border#Background">
+      <Setter Property="Background" Value="{DynamicResource BrushFilterActive}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+    </Style>
+    <Style Selector="TextBox.active /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{DynamicResource BrushFilterActive}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+    </Style>
+    <Style Selector="Button.clearfilters.active c|Icon">
+      <Setter Property="Foreground" Value="{DynamicResource BrushWarning}" />
+    </Style>
     <Style Selector="Button.header">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
@@ -40,11 +52,11 @@
         <!-- The clear X floats over the search box (same cell, drawn after it): visible whenever there is text — Fluent's
              own X shows only while the box has focus — and it cannot change the box's size. -->
         <Panel Grid.Column="0" Margin="0,0,16,0">
-          <TextBox x:Name="SearchBox" PlaceholderText="{l:T library.search_title_artist}" Text="{Binding Search}"
+          <TextBox x:Name="SearchBox" PlaceholderText="{l:T library.search_title_artist}" Text="{Binding Search}" Classes.active="{Binding IsSearchActive}"
                    ToolTip.Tip="{l:TK library.search_tip, Keys=/  ·  Cmd+F}" />
-          <!-- Opaque in the box's own colour (Fluent's focused text box background): a long search runs under it, not through it. -->
+          <!-- Opaque in the box's own colour (shown only with text, so always the "in use" colour): a long search runs under it, not through it. -->
           <Button Classes="sidebar" Width="26" Height="26" Margin="0,0,4,0" HorizontalAlignment="Right" VerticalAlignment="Center"
-                  Background="{DynamicResource TextControlBackgroundFocused}"
+                  Background="{DynamicResource BrushFilterActive}"
                   Command="{Binding ClearSearchCommand}" ToolTip.Tip="{l:T library.clear_search}"
                   IsVisible="{Binding Search, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
             <!-- Hover stays opaque: the usual 10 % tint would let the text under it show through. -->
@@ -56,7 +68,7 @@
             <c:Icon Glyph="close" FontSize="{StaticResource IconSm}" />
           </Button>
         </Panel>
-        <ComboBox Grid.Column="1" ItemsSource="{Binding Ratings}" c:FitWidestItem.IsEnabled="True" c:FitWidestItem.Suffix=" (88,888)" SelectedItem="{Binding Rating}" MinWidth="110" Margin="0,0,8,0" ToolTip.Tip="{l:T library.popularity_usdb_100_499}">
+        <ComboBox Grid.Column="1" ItemsSource="{Binding Ratings}" c:FitWidestItem.IsEnabled="True" c:FitWidestItem.Suffix=" (88,888)" SelectedItem="{Binding Rating}" Classes.active="{Binding IsRatingActive}" MinWidth="110" Margin="0,0,8,0" ToolTip.Tip="{l:T library.popularity_usdb_100_499}">
           <!-- Closed box: just the name; the counts are for choosing, in the open list. -->
           <ComboBox.SelectionBoxItemTemplate>
             <DataTemplate x:DataType="vm:RatingOption">
@@ -90,7 +102,7 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-        <ComboBox Grid.Column="2" ItemsSource="{Binding Languages}" c:FitWidestItem.IsEnabled="True" c:FitWidestItem.Suffix=" (88,888)" SelectedItem="{Binding Language}" MinWidth="120" Margin="0,0,8,0" ToolTip.Tip="{l:T library.language}">
+        <ComboBox Grid.Column="2" ItemsSource="{Binding Languages}" c:FitWidestItem.IsEnabled="True" c:FitWidestItem.Suffix=" (88,888)" SelectedItem="{Binding Language}" Classes.active="{Binding IsLanguageActive}" MinWidth="120" Margin="0,0,8,0" ToolTip.Tip="{l:T library.language}">
           <!-- Closed box: just the name; the counts are for choosing, in the open list. -->
           <ComboBox.SelectionBoxItemTemplate>
             <DataTemplate x:DataType="x:String">
@@ -123,7 +135,7 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-        <ComboBox Grid.Column="3" ItemsSource="{Binding Genres}" c:FitWidestItem.IsEnabled="True" c:FitWidestItem.Suffix=" (88,888)" SelectedItem="{Binding Genre}" MinWidth="120" Margin="0,0,8,0" ToolTip.Tip="{l:T library.genre}">
+        <ComboBox Grid.Column="3" ItemsSource="{Binding Genres}" c:FitWidestItem.IsEnabled="True" c:FitWidestItem.Suffix=" (88,888)" SelectedItem="{Binding Genre}" Classes.active="{Binding IsGenreActive}" MinWidth="120" Margin="0,0,8,0" ToolTip.Tip="{l:T library.genre}">
           <!-- Closed box: just the name; the counts are for choosing, in the open list. -->
           <ComboBox.SelectionBoxItemTemplate>
             <DataTemplate x:DataType="x:String">
@@ -156,7 +168,7 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-        <ComboBox Grid.Column="4" ItemsSource="{Binding Sources}" c:FitWidestItem.IsEnabled="True" c:FitWidestItem.Suffix=" (88,888)" SelectedItem="{Binding Source}" MinWidth="140" ToolTip.Tip="{l:T library.song_source}">
+        <ComboBox Grid.Column="4" ItemsSource="{Binding Sources}" c:FitWidestItem.IsEnabled="True" c:FitWidestItem.Suffix=" (88,888)" SelectedItem="{Binding Source}" Classes.active="{Binding IsSourceActive}" MinWidth="140" ToolTip.Tip="{l:T library.song_source}">
           <!-- Closed box: just the name; the counts are for choosing, in the open list. -->
           <ComboBox.SelectionBoxItemTemplate>
             <DataTemplate x:DataType="vm:SourceOption">
@@ -189,9 +201,9 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-        <!-- Always in place (nothing shifts when a filter is set); dimmed while there is nothing to clear. -->
-        <Button Grid.Column="5" Classes="text" Margin="8,0,0,0" Command="{Binding ClearFiltersCommand}"
-                ToolTip.Tip="{l:T library.clear_search_filters_rating}">
+        <!-- Always in place (nothing shifts when a filter is set); dimmed while there is nothing to clear, orange while there is. X clears from anywhere but a text box. -->
+        <Button Grid.Column="5" Classes="text clearfilters" Classes.active="{Binding HasActiveFilters}" Margin="8,0,0,0" Command="{Binding ClearFiltersCommand}"
+                ToolTip.Tip="{l:TK library.clear_search_filters_rating, Keys=X}">
           <c:Icon Glyph="filter_list_off" FontSize="{StaticResource IconSm}" VerticalAlignment="Center" />
         </Button>
       </Grid>

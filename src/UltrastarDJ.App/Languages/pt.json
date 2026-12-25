@@ -537,6 +537,7 @@
   "settings.ytdlp_up_to_date": "Atualizado",
   "settings.ytdlp_update_to": "Atualizar para {0}",
   "shortcuts.button": "Atalhos",
+  "shortcuts.clear_filters": "Limpar a busca e todos os filtros",
   "shortcuts.close": "Fechar o painel ou a janela aberta",
   "shortcuts.display_fullscreen": "Tela cheia sim / não (ou clique duplo)",
   "shortcuts.display_game": "Iniciar / pausar, parar o jogo",
