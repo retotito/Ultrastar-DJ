@@ -49,6 +49,8 @@
       <SolidColorBrush x:Key="BrushStateSelected" Color="{DynamicResource SystemAccentColor}" Opacity="0.6" />
       <SolidColorBrush x:Key="BrushStateSelectedHover" Color="{DynamicResource SystemAccentColor}" Opacity="0.8" />
       <SolidColorBrush x:Key="BrushStatePressed" Color="{DynamicResource SystemAccentColor}" Opacity="0.9" />
+      <!-- Song list hover: a light accent wash, so it reads as a step towards the selected row (a grey hover did not). -->
+      <SolidColorBrush x:Key="BrushSongRowHover" Color="{DynamicResource SystemAccentColor}" Opacity="0.25" />
       <!-- Zebra stripe: on-surface at 4%, as in the prototype -->
       <Color x:Key="ColorTableRowAlt">#0AFFFFFF</Color>
       <!-- Songbook requests: a light green wash, so guests' wishes stand out (REQUESTS, request toasts). -->
@@ -146,6 +148,7 @@
       <SolidColorBrush x:Key="BrushStateSelected" Color="{DynamicResource SystemAccentColor}" Opacity="0.4" />
       <SolidColorBrush x:Key="BrushStateSelectedHover" Color="{DynamicResource SystemAccentColor}" Opacity="0.6" />
       <SolidColorBrush x:Key="BrushStatePressed" Color="{DynamicResource SystemAccentColor}" Opacity="0.7" />
+      <SolidColorBrush x:Key="BrushSongRowHover" Color="{DynamicResource SystemAccentColor}" Opacity="0.15" />
       <Color x:Key="ColorTableRowAlt">#0A000000</Color>
       <Color x:Key="ColorRequest">#E6F4EA</Color>
       <Color x:Key="ColorYouTubeContainer">#FCECEC</Color>

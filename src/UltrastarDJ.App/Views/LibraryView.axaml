@@ -16,6 +16,13 @@
     <Style Selector="ListBox#SongList ListBoxItem:nth-child(2n)">
       <Setter Property="Background" Value="{DynamicResource BrushTableRowAlt}" />
     </Style>
+    <!-- Hover in the accent blue, lighter than selected; the selected row keeps its own hover (repeated after this). -->
+    <Style Selector="ListBox#SongList ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BrushSongRowHover}" />
+    </Style>
+    <Style Selector="ListBox#SongList ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BrushStateSelectedHover}" />
+    </Style>
     <Style Selector="Button.header">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
