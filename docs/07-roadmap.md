@@ -1050,6 +1050,11 @@ the loaded copy was kept, as for an edit that cannot be read yet.
 
 ## Later / ideas
 
+- Language spellings: treat known variants as one language in the filter, Layout's list and the column (Englisch /
+  Enlish → English, Deutsch → German, Español → Spanish, Italiano → Italian, Suisse German → Swiss German); the files
+  stay as they are. Seen Dec 2026: 36 local "Englisch", 21 "Deutsch", USDB "Suisse German" (Alperose)
+- Old song files in a legacy encoding: 30 local songs show "Espa�ol" — the "ñ" is read wrongly; check how the parser
+  guesses the encoding
 - DJ mic push-to-talk: live only while a key is held
 - **Goal: a cleaned-up USDB list for every user** (brainstormed 2026-10-17, not started). Measured: no YouTube link
   at all (`#VIDEO:co=` = cover only) is visible in the text itself — 1 of 799 cached texts, both recorded load
