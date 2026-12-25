@@ -1041,7 +1041,7 @@ the loaded copy was kept, as for an edit that cannot be read yet.
 ## Sprint 45 — Only show the languages you sing  *(done)*
 
 - [x] `Core.Songs.LanguageSelection`: a song shows when one of its languages is ticked; counts per language (tested)
-- [x] Layout → Only show selected languages: switch, summary field, tick-box list with counts, find, Select all / none
+- [x] Layout → Only show selected languages: switch, summary field, tick-box list with counts, Select all / none, ×
 - [x] Library, counts, Language drop-down and search leave hidden languages out; footer "· N hidden by language"
 - [x] Songbook, requests and queue unchanged (they read the whole song list)
 - [x] Verified live; a tick took 4 s (drop-down lists filled entry by entry) — now ~0.3 s
