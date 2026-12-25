@@ -359,9 +359,13 @@
     <Setter Property="HorizontalOffset" Value="{StaticResource ShadowRoomOffsetX}" />
     <Setter Property="VerticalOffset" Value="{StaticResource ShadowRoomOffsetY}" />
   </Style>
-  <Style Selector="ContextMenu /template/ Border, MenuFlyoutPresenter /template/ Border#LayoutRoot">
+  <Style Selector="ContextMenu /template/ Border, MenuFlyoutPresenter /template/ Border#LayoutRoot, FlyoutPresenter /template/ Border#LayoutRoot">
     <Setter Property="Margin" Value="{StaticResource ShadowRoom}" />
     <Setter Property="BoxShadow" Value="{StaticResource ShadowOverlay}" />
+  </Style>
+  <!-- Flyouts (Layout's language list) round like the popovers. -->
+  <Style Selector="FlyoutPresenter">
+    <Setter Property="CornerRadius" Value="{StaticResource RadiusLg}" />
   </Style>
   <Style Selector="ComboBox /template/ Popup#PART_Popup">
     <Setter Property="HorizontalOffset" Value="{StaticResource ShadowRoomOffsetX}" />

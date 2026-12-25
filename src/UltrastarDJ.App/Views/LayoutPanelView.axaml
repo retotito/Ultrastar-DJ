@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="using:UltrastarDJ.App.Localization"
              xmlns:vm="using:UltrastarDJ.App.ViewModels"
+             xmlns:c="using:UltrastarDJ.App.Controls"
              x:Class="UltrastarDJ.App.Views.LayoutPanelView"
              x:DataType="vm:LayoutPanelViewModel">
 
@@ -27,6 +28,59 @@
         </ItemsControl>
         <TextBlock Classes="muted" FontSize="{StaticResource TextXs}" TextWrapping="Wrap"
                    Text="{l:T layout.title_always_shown_when}" />
+      </StackPanel>
+    </Border>
+
+    <!-- Only show selected languages: the panel keeps its size; the field opens a tick-box list beside it, which stays
+         open while ticking (the song list behind follows at once). -->
+    <Border Classes="card">
+      <StackPanel Spacing="{StaticResource Space2}">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Margin="0,0,12,0">
+            <TextBlock Text="{l:T layout.only_selected_languages}" />
+            <TextBlock Classes="muted" FontSize="{StaticResource TextXs}" TextWrapping="Wrap"
+                       Text="{l:T layout.only_selected_languages_hint}" />
+          </StackPanel>
+          <ToggleSwitch Grid.Column="1" IsChecked="{Binding OnlySelectedLanguages}" OnContent="" OffContent="" VerticalAlignment="Center" />
+        </Grid>
+        <Button x:Name="LanguageField" IsVisible="{Binding OnlySelectedLanguages}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding LanguageSummary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <c:Icon Grid.Column="1" Glyph="expand_more" FontSize="{StaticResource IconMd}" Margin="8,0,0,0" VerticalAlignment="Center" />
+          </Grid>
+          <Button.Flyout>
+            <Flyout Placement="RightEdgeAlignedTop">
+              <!-- As wide as its longest line (any app language), at least LanguageListMinWidth. -->
+              <StackPanel MinWidth="{StaticResource LanguageListMinWidth}" Spacing="{StaticResource Space2}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space2}" VerticalAlignment="Center">
+                    <Button Classes="text" Content="{l:T layout.tick_all}" Command="{Binding TickAllCommand}" />
+                    <Button Classes="text" Content="{l:T layout.tick_none}" Command="{Binding TickNoneCommand}" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="sidebar small" Click="OnCloseLanguages" ToolTip.Tip="{l:TK window.close, Keys=Esc}"
+                          VerticalAlignment="Center" Margin="8,0,0,0">
+                    <c:Icon Glyph="close" FontSize="{StaticResource IconMd}" />
+                  </Button>
+                </Grid>
+                <ScrollViewer MaxHeight="{StaticResource LanguageListMaxHeight}" HorizontalScrollBarVisibility="Disabled">
+                  <!-- Room on the right for the scroll bar: it would sit over the counts. -->
+                  <ItemsControl ItemsSource="{Binding Languages}" Margin="0,0,16,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:LanguageToggle">
+                        <CheckBox IsChecked="{Binding IsChecked}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Classes="muted" Text="{Binding CountText}" Margin="8,0,4,0" VerticalAlignment="Center" />
+                          </Grid>
+                        </CheckBox>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
       </StackPanel>
     </Border>
 

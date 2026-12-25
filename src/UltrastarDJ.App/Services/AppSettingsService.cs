@@ -5,6 +5,7 @@ using UltrastarDJ.App.Library;
 using UltrastarDJ.Core.Abstractions;
 using UltrastarDJ.Core.Displays;
 using UltrastarDJ.Core.Game;
+using UltrastarDJ.Core.Songs;
 
 namespace UltrastarDJ.App.Services;
 
@@ -57,6 +58,19 @@ public sealed class AppSettingsService
     /// <summary>Layout → Show blacklisted songs (on by default): off leaves blacklisted songs out of the library.</summary>
     public bool ShowBlacklistedSongs => !_doc.HideBlacklistedSongs;
     public void SetShowBlacklistedSongs(bool show) => Update(_doc with { HideBlacklistedSongs = !show });
+
+    /// <summary>
+    /// Layout → Only show selected languages: the library keeps the ticked languages only (null while the switch is
+    /// off). The songbook, requests and the queue ignore it.
+    /// </summary>
+    public LanguageSelection? LanguageFilter => _doc.OnlySelectedLanguages ? new LanguageSelection(SelectedLanguages) : null;
+    public bool OnlySelectedLanguages => _doc.OnlySelectedLanguages;
+    /// <summary>The ticked languages, kept while the switch is off; <see cref="LanguageSelection.NoLanguage"/> for songs without one.</summary>
+    public IReadOnlyList<string> SelectedLanguages => _doc.SelectedLanguages ?? [];
+    /// <summary>False until the DJ ticked anything: the first switch-on then starts with English and the app's language.</summary>
+    public bool HasLanguageSelection => _doc.SelectedLanguages is not null;
+    public void SetOnlySelectedLanguages(bool only) => Update(_doc with { OnlySelectedLanguages = only });
+    public void SetSelectedLanguages(IEnumerable<string> languages) => Update(_doc with { SelectedLanguages = [.. languages] });
 
     /// <summary>Where the DJ window was when the app last closed (null: first start → centred).</summary>
     public WindowPlacement? DjWindowPlacement => _doc.DjWindow;
@@ -124,6 +138,8 @@ public sealed class AppSettingsService
         /// <summary>Stored inverted, like <see cref="HideGridLines"/>: settings files without it show them.</summary>
         public bool HideBlacklistedSongs { get; init; }
         public WindowPlacement? DjWindow { get; init; }
+        public bool OnlySelectedLanguages { get; init; }
+        public IReadOnlyList<string>? SelectedLanguages { get; init; }
         public string? Language { get; init; }
 
         /// <summary>

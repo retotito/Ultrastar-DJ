@@ -105,6 +105,9 @@ public sealed partial class LibraryViewModel : ViewModelBase
     private readonly AppSettingsService _settings;
     private bool _showBroken;
     private bool _showBlacklisted;
+    // Layout → Only show selected languages (null: every language); compared by its settings to see a change.
+    private LanguageSelection? _languageFilter;
+    private (bool, string) _languagesKey;
     private readonly PreviewViewModel _preview;
     private readonly QueueViewModel _queue;
     private readonly NowPlayingViewModel _nowPlaying;
@@ -112,6 +115,9 @@ public sealed partial class LibraryViewModel : ViewModelBase
     [ObservableProperty] private string _search = "";
     [ObservableProperty] private int _totalCount;
     [ObservableProperty] private int _shownCount;
+    /// <summary>Songs left out by Layout → Only show selected languages (the footer says so; 0 = nothing hidden).</summary>
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HiddenByLanguageText), nameof(HidesLanguages))] private int _hiddenByLanguage;
+    public bool HidesLanguages => HiddenByLanguage > 0;
     [ObservableProperty] private LibraryRow? _selected;
     [ObservableProperty] private string _language = AnyLanguage;
     [ObservableProperty] private string _genre = AnyGenre;
@@ -139,6 +145,7 @@ public sealed partial class LibraryViewModel : ViewModelBase
         settings.Changed += OnSettingsChanged;
         _showBroken = settings.ShowBrokenSongs;
         _showBlacklisted = settings.ShowBlacklistedSongs;
+        (_languageFilter, _languagesKey) = (settings.LanguageFilter, LanguagesKey(settings));
         Table = new LibraryTableLayout(settings);
         _library = library;
         _preview = preview;
@@ -181,8 +188,10 @@ public sealed partial class LibraryViewModel : ViewModelBase
 
     /// <summary>Replaced wholesale on every refresh: 27k USDB rows through ObservableCollection.Add would stall the UI.</summary>
     [ObservableProperty] private IReadOnlyList<LibraryRow> _rows = [];
-    public ObservableCollection<string> Languages { get; } = [AnyLanguage];
-    public ObservableCollection<string> Genres { get; } = [AnyGenre];
+    // Swapped whole, never filled entry by entry: each entry added made the drop-down re-measure all of them
+    // (FitWidestItem) — thousands of genres took a tick in Layout's language list 4 s.
+    [ObservableProperty] private IReadOnlyList<string> _languages = [AnyLanguage];
+    [ObservableProperty] private IReadOnlyList<string> _genres = [AnyGenre];
     /// <summary>A search or any of rating/language/genre/source set: Clear is active (it clears them all).</summary>
     public bool HasActiveFilters => Search.Length > 0 || Rating?.Stars is not null || Rating?.Favourites == true || Rating?.Broken == true || Rating?.Blacklisted == true || Rating?.Duets == true || Language != AnyLanguage || Genre != AnyGenre
         || Source?.Key is not (null or SourceOption.AllKey);
@@ -217,6 +226,12 @@ public sealed partial class LibraryViewModel : ViewModelBase
 
     private void OnSettingsChanged()
     {
+        if (_languagesKey != LanguagesKey(_settings))
+        {
+            (_languageFilter, _languagesKey) = (_settings.LanguageFilter, LanguagesKey(_settings));
+            Refresh();
+        }
+
         if (_showBroken == _settings.ShowBrokenSongs && _showBlacklisted == _settings.ShowBlacklistedSongs)
         {
             return;
@@ -368,9 +383,17 @@ public sealed partial class LibraryViewModel : ViewModelBase
         }
     }
 
+    private static (bool, string) LanguagesKey(AppSettingsService s) => (s.OnlySelectedLanguages, string.Join('\n', s.SelectedLanguages));
+
+    public string HiddenByLanguageText => L.F("library.hidden_by_language", HiddenByLanguage.ToString("N0", Translations.Instance.Culture));
+
     private void Refresh()
     {
-        IReadOnlyList<Song> all = _library.Songs;
+        // Hidden languages are not part of the library at all here: counts, filter lists and search leave them out.
+        IReadOnlyList<Song> library = _library.Songs;
+        LanguageSelection? only = _languageFilter;
+        IReadOnlyList<Song> all = only is null ? library : [.. library.Where(s => only.Shows(s.Language))];
+        HiddenByLanguage = library.Count - all.Count;
         TotalCount = all.Count;
         RefreshFilterValues(all);
 
@@ -425,8 +448,23 @@ public sealed partial class LibraryViewModel : ViewModelBase
         string keepLanguage = Language;
         string keepGenre = Genre;
         _rebuildingLists = true;
-        bool rebuilt = Sync(Languages, AnyLanguage, ValueList.Distinct(all.Select(s => s.Language), ValueList.LanguageSeparators))
-            | Sync(Genres, AnyGenre, ValueList.Distinct(all.Select(s => s.Genre), ValueList.GenreSeparators));
+        // A shown bilingual song would bring its hidden language back into the list: only shown languages are offered.
+        LanguageSelection? only = _languageFilter;
+        List<string> languages = [AnyLanguage, .. ValueList.Distinct(all.Select(s => s.Language), ValueList.LanguageSeparators).Where(l => only?.Shows(l) ?? true)];
+        List<string> genres = [AnyGenre, .. ValueList.Distinct(all.Select(s => s.Genre), ValueList.GenreSeparators)];
+        bool rebuilt = false;
+        if (!Languages.SequenceEqual(languages))
+        {
+            Languages = languages;
+            rebuilt = true;
+        }
+
+        if (!Genres.SequenceEqual(genres))
+        {
+            Genres = genres;
+            rebuilt = true;
+        }
+
         if (rebuilt)
         {
             Language = keepLanguage is not null && Languages.Contains(keepLanguage) ? keepLanguage : AnyLanguage;
@@ -467,21 +505,4 @@ public sealed partial class LibraryViewModel : ViewModelBase
 
     }
 
-    /// <returns>Whether the list changed (its ComboBox then lost its selection).</returns>
-    private static bool Sync(ObservableCollection<string> target, string any, IEnumerable<string> values)
-    {
-        List<string> wanted = [any, .. values];
-        if (target.SequenceEqual(wanted))
-        {
-            return false;
-        }
-
-        target.Clear();
-        foreach (string v in wanted)
-        {
-            target.Add(v);
-        }
-
-        return true;
-    }
 }
