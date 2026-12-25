@@ -390,6 +390,13 @@
     <Setter Property="Height" Value="{StaticResource IconLg}" />
     <Setter Property="Margin" Value="0,0,8,0" />
   </Style>
+  <!-- Shortcut letters: Avalonia sizes the menu before the shared shortcut column is known, so the widest row
+       (often the longest text, any language) pushed its narrow letter past the right edge while wider ones (↩)
+       stayed inside. One fixed minimum width keeps every shortcut in the same column, centred in it. -->
+  <Style Selector="MenuItem /template/ TextBlock#PART_InputGestureText">
+    <Setter Property="MinWidth" Value="{StaticResource Space6}" />
+    <Setter Property="TextAlignment" Value="Center" />
+  </Style>
   <!-- Text on the stage (beamers and the Game Player's box, which mirrors them): sits on pictures and video, so a
        soft dark shadow keeps it readable on bright frames (white screens). -->
   <Style Selector="TextBlock.beamer">

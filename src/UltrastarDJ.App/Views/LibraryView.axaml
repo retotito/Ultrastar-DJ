@@ -261,10 +261,10 @@
                 <Grid.ContextMenu>
                   <ContextMenu>
                     <MenuItem Header="{l:T library.preview}" InputGesture="Enter" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).PreviewCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding UnavailableTip}" ToolTip.ShowOnDisabled="True">
-                      <MenuItem.Icon><c:Icon Glyph="play_arrow" FontSize="{StaticResource IconLg}" /></MenuItem.Icon>
+                      <MenuItem.Icon><c:Icon Glyph="play_arrow" FontSize="{StaticResource IconLg}" Foreground="{DynamicResource BrushTertiary}" /></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="{l:T library.add_queue}" InputGesture="Q" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).AddToQueueCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding UnavailableTip}" ToolTip.ShowOnDisabled="True">
-                      <MenuItem.Icon><c:Icon Glyph="queue_music" FontSize="{StaticResource IconLg}" /></MenuItem.Icon>
+                      <MenuItem.Icon><c:Icon Glyph="queue_music" FontSize="{StaticResource IconLg}" Foreground="{DynamicResource BrushPrimary}" /></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="{l:T library.load_into_game}" InputGesture="L" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).LoadIntoGameCommand}" CommandParameter="{Binding}"
                               ToolTip.ShowOnDisabled="True">
@@ -274,19 +274,19 @@
                         <Binding Path="$parent[UserControl].((vm:LibraryViewModel)DataContext).LoadSongTip" />
                       </MultiBinding>
                     </ToolTip.Tip>
-                      <MenuItem.Icon><c:Icon Glyph="play_circle" FontSize="{StaticResource IconLg}" /></MenuItem.Icon>
+                      <MenuItem.Icon><c:Icon Glyph="play_circle" FontSize="{StaticResource IconLg}" Foreground="{DynamicResource BrushGo}" /></MenuItem.Icon>
                     </MenuItem>
                     <Separator />
                     <MenuItem Header="{Binding FavouriteMenuText}" InputGesture="H" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).ToggleFavouriteCommand}" CommandParameter="{Binding}">
-                      <MenuItem.Icon><c:Icon Glyph="favorite" FontSize="{StaticResource IconLg}" /></MenuItem.Icon>
+                      <MenuItem.Icon><c:Icon Glyph="favorite" FontSize="{StaticResource IconLg}" Foreground="{DynamicResource BrushFavourite}" /></MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="{Binding BrokenMenuText}" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).ToggleBrokenCommand}" CommandParameter="{Binding}"
                               ToolTip.Tip="{l:T library.bad_notes_timing_still}">
-                      <MenuItem.Icon><c:Icon Glyph="report" FontSize="{StaticResource IconLg}" /></MenuItem.Icon>
+                      <MenuItem.Icon><c:Icon Glyph="report" FontSize="{StaticResource IconLg}" Foreground="{DynamicResource BrushWarning}" /></MenuItem.Icon>
                     </MenuItem>
                     <Separator />
                     <MenuItem Header="{l:T library.details}" InputGesture="I" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).ShowDetailsCommand}" CommandParameter="{Binding}">
-                      <MenuItem.Icon><c:Icon Glyph="info" FontSize="{StaticResource IconLg}" /></MenuItem.Icon>
+                      <MenuItem.Icon><c:Icon Glyph="info" FontSize="{StaticResource IconLg}" Foreground="{DynamicResource BrushPrimary}" /></MenuItem.Icon>
                     </MenuItem>
                   </ContextMenu>
                 </Grid.ContextMenu>
@@ -347,10 +347,10 @@
                   <Button.Flyout>
                     <MenuFlyout>
                       <MenuItem Header="{l:T library.preview}" InputGesture="Enter" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).PreviewCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding UnavailableTip}" ToolTip.ShowOnDisabled="True">
-                        <MenuItem.Icon><c:Icon Glyph="play_arrow" FontSize="{StaticResource IconLg}" /></MenuItem.Icon>
+                        <MenuItem.Icon><c:Icon Glyph="play_arrow" FontSize="{StaticResource IconLg}" Foreground="{DynamicResource BrushTertiary}" /></MenuItem.Icon>
                       </MenuItem>
                       <MenuItem Header="{l:T library.add_queue}" InputGesture="Q" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).AddToQueueCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding UnavailableTip}" ToolTip.ShowOnDisabled="True">
-                        <MenuItem.Icon><c:Icon Glyph="queue_music" FontSize="{StaticResource IconLg}" /></MenuItem.Icon>
+                        <MenuItem.Icon><c:Icon Glyph="queue_music" FontSize="{StaticResource IconLg}" Foreground="{DynamicResource BrushPrimary}" /></MenuItem.Icon>
                       </MenuItem>
                       <MenuItem Header="{l:T library.load_into_game}" InputGesture="L" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).LoadIntoGameCommand}" CommandParameter="{Binding}"
                               ToolTip.ShowOnDisabled="True">
@@ -360,19 +360,19 @@
                         <Binding Path="$parent[UserControl].((vm:LibraryViewModel)DataContext).LoadSongTip" />
                       </MultiBinding>
                     </ToolTip.Tip>
-                        <MenuItem.Icon><c:Icon Glyph="play_circle" FontSize="{StaticResource IconLg}" /></MenuItem.Icon>
+                        <MenuItem.Icon><c:Icon Glyph="play_circle" FontSize="{StaticResource IconLg}" Foreground="{DynamicResource BrushGo}" /></MenuItem.Icon>
                       </MenuItem>
                       <Separator />
                       <MenuItem Header="{Binding FavouriteMenuText}" InputGesture="H" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).ToggleFavouriteCommand}" CommandParameter="{Binding}">
-                        <MenuItem.Icon><c:Icon Glyph="favorite" FontSize="{StaticResource IconLg}" /></MenuItem.Icon>
+                        <MenuItem.Icon><c:Icon Glyph="favorite" FontSize="{StaticResource IconLg}" Foreground="{DynamicResource BrushFavourite}" /></MenuItem.Icon>
                       </MenuItem>
                       <MenuItem Header="{Binding BrokenMenuText}" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).ToggleBrokenCommand}" CommandParameter="{Binding}"
                                 ToolTip.Tip="{l:T library.bad_notes_timing_still}">
-                        <MenuItem.Icon><c:Icon Glyph="report" FontSize="{StaticResource IconLg}" /></MenuItem.Icon>
+                        <MenuItem.Icon><c:Icon Glyph="report" FontSize="{StaticResource IconLg}" Foreground="{DynamicResource BrushWarning}" /></MenuItem.Icon>
                       </MenuItem>
                       <Separator />
                       <MenuItem Header="{l:T library.details}" InputGesture="I" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).ShowDetailsCommand}" CommandParameter="{Binding}">
-                        <MenuItem.Icon><c:Icon Glyph="info" FontSize="{StaticResource IconLg}" /></MenuItem.Icon>
+                        <MenuItem.Icon><c:Icon Glyph="info" FontSize="{StaticResource IconLg}" Foreground="{DynamicResource BrushPrimary}" /></MenuItem.Icon>
                       </MenuItem>
                     </MenuFlyout>
                   </Button.Flyout>

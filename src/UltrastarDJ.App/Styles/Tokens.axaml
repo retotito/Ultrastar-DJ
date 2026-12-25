@@ -99,6 +99,8 @@
       <Color x:Key="ColorGoHover">#36AD63</Color>
       <Color x:Key="ColorStop">#D93025</Color>
       <Color x:Key="ColorStopHover">#E8453C</Color>
+      <!-- Caution, not failure: "Mark as broken" in the song menus -->
+      <Color x:Key="ColorWarning">#FFB74D</Color>
       <Color x:Key="ColorButton">#1D3A52</Color>
       <Color x:Key="ColorButtonHover">#264B69</Color>
       <Color x:Key="ColorButtonBorder">#2F5878</Color>
@@ -193,6 +195,7 @@
       <Color x:Key="ColorGoHover">#188038</Color>
       <Color x:Key="ColorStop">#C5221F</Color>
       <Color x:Key="ColorStopHover">#A50E0E</Color>
+      <Color x:Key="ColorWarning">#E37400</Color>
       <Color x:Key="ColorButton">#E3EDFB</Color>
       <Color x:Key="ColorButtonHover">#D3E3FD</Color>
       <Color x:Key="ColorButtonBorder">#C2D5F2</Color>
@@ -264,6 +267,7 @@
   <SolidColorBrush x:Key="BrushGoHover" Color="{DynamicResource ColorGoHover}" />
   <SolidColorBrush x:Key="BrushStop" Color="{DynamicResource ColorStop}" />
   <SolidColorBrush x:Key="BrushStopHover" Color="{DynamicResource ColorStopHover}" />
+  <SolidColorBrush x:Key="BrushWarning" Color="{DynamicResource ColorWarning}" />
   <SolidColorBrush x:Key="BrushOnGoStop" Color="White" />
   <SolidColorBrush x:Key="BrushButton" Color="{DynamicResource ColorButton}" />
   <SolidColorBrush x:Key="BrushButtonHover" Color="{DynamicResource ColorButtonHover}" />
