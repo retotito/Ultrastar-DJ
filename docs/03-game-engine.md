@@ -212,7 +212,9 @@ Grid lines (Settings → **Grid lines**, default on, live): a stave as in USDX �
 faint line runs through the middle of every second row (8 or 6 lines); notes sit alternately on a line and between two.
 Bar height is unaffected.
 Scoring effects (`App.Game.ScoreEffects`, after USDX UGraphicClasses / USingScores, allocation-free): a perfect
-note (every beat right) gets three twinkling stars at its top-right corner once sung through; golden notes sparkle on
+note (every beat right) gets three stars at its top-right corner once sung through — on normal and rap notes a quick
+flash (70 % size, the three stars one after another 0.12 s apart, each 0.45 s, ≈ 0.7 s in all, `DrawNoteFlash`: every good note twinkling until the phrase left was distracting), on golden
+and golden rap notes they keep twinkling; golden notes sparkle on
 the sung part with a twinkle at the fill edge while hit; at the end of each phrase (when the mic has delivered its
 last beat) `Core.Game.PhraseRating` rates it — round(share of the phrase's points × 8) — and GREAT! (6), AWESOME! (7)
 or PERFECT! (8, ≈ 94 %+) pops up in the lane (0.35 s pop, 0.55 s rise to 70 %, 0.2 s fade); USDX's lower words

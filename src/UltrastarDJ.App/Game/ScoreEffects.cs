@@ -67,6 +67,47 @@ public sealed class ScoreEffects
         }
     }
 
+    // A perfect normal or rap note: each star flashes on its own, one after the other — together they twinkle.
+    private const double StarFlashSec = 0.45;
+    private const double StarStaggerSec = 0.12;
+    // Up to full brightness this fast, then fading out for the rest of StarFlashSec.
+    private const double NoteFlashRiseSec = 0.08;
+    // Smaller than the staying stars (golden notes): many notes in a row each flash, so they must not crowd the lane.
+    private const double NoteFlashScale = 0.7;
+
+    /// <summary>How long the whole flash lasts: the last star starts two staggers in (≈ 0.7 s).</summary>
+    public const double NoteFlashSec = StarFlashSec + 2 * StarStaggerSec;
+
+    /// <summary>
+    /// A perfect normal or rap note: its three stars flash once, <paramref name="sinceSec"/> after the note ended —
+    /// a little smaller, one after the other (each pops up quickly and fades), all gone after <see cref="NoteFlashSec"/>.
+    /// Every well-sung note twinkling until the phrase left the screen was distracting.
+    /// </summary>
+    public static void DrawNoteFlash(DrawingContext ctx, Rect bar, double sinceSec, bool hasBadge)
+    {
+        if (sinceSec < 0 || sinceSec >= NoteFlashSec)
+        {
+            return;
+        }
+
+        double full = Math.Clamp(bar.Height * 0.35, 6, 14) * NoteFlashScale;
+        double right = bar.Right - (hasBadge ? 20 : 0);
+        for (int k = 0; k < NoteStars.Length; k++)
+        {
+            double t = sinceSec - k * StarStaggerSec;
+            if (t < 0 || t >= StarFlashSec)
+            {
+                continue;
+            }
+
+            double envelope = t < NoteFlashRiseSec ? t / NoteFlashRiseSec : 1 - (t - NoteFlashRiseSec) / (StarFlashSec - NoteFlashRiseSec);
+            // Grows to full size with the rise (a pop), keeps it while fading.
+            double grow = Math.Min(1, 0.5 + t / NoteFlashRiseSec * 0.5);
+            (double dx, double dy, double scale, _) = NoteStars[k];
+            DrawStar(ctx, new Point(right + dx * NoteFlashScale, bar.Top + dy * NoteFlashScale), full * scale * grow, envelope, StarHalo, StarCore);
+        }
+    }
+
     /// <summary>
     /// USDX golden sparkles: on the sung part of a golden note, about one every 12 px (+1), twinkling in gold;
     /// <paramref name="tipX"/> (the fill edge while it is being hit) gets a brighter white-blue twinkle.

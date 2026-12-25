@@ -372,7 +372,7 @@ public sealed class GameOverlayControl : Control
                 DrawBadge(ctx, box.Note, rect, state);
                 if (!plain)
                 {
-                    DrawNoteStars(ctx, box.Note, rect, scorer, sungBeat, pos);
+                    DrawNoteStars(ctx, box.Note, rect, scorer, sungBeat, pos, scene.Session.Song.Bpm);
                 }
 
                 continue;
@@ -409,7 +409,7 @@ public sealed class GameOverlayControl : Control
             DrawBadge(ctx, box.Note, rect, state);
             if (!plain)
             {
-                DrawNoteStars(ctx, box.Note, rect, scorer, sungBeat, pos);
+                DrawNoteStars(ctx, box.Note, rect, scorer, sungBeat, pos, scene.Session.Song.Bpm);
             }
         }
 
@@ -535,11 +535,22 @@ public sealed class GameOverlayControl : Control
     private static bool HasFill(Note note) => !note.IsRap && note.Type != NoteType.Freestyle;
 
     /// <summary>USDX perfect note: every beat right, and the mic is past its end (not while it is still sung).</summary>
-    private static void DrawNoteStars(DrawingContext ctx, Note note, Rect rect, PlayerScorer scorer, double sungBeat, double pos)
+    // Normal and rap notes flash once when sung perfectly; golden ones (and golden rap) keep their twinkling stars.
+    private static void DrawNoteStars(DrawingContext ctx, Note note, Rect rect, PlayerScorer scorer, double sungBeat, double pos, double bpm)
     {
-        if (sungBeat >= note.EndBeat && scorer.IsNotePerfect(note))
+        if (sungBeat < note.EndBeat || !scorer.IsNotePerfect(note))
         {
-            ScoreEffects.DrawNoteStars(ctx, rect, pos, note.StartBeat, hasBadge: note.IsRap || note.Type == NoteType.Golden);
+            return;
+        }
+
+        bool hasBadge = note.IsRap || note.Type == NoteType.Golden;
+        if (note.Type is NoteType.Normal or NoteType.Rap)
+        {
+            ScoreEffects.DrawNoteFlash(ctx, rect, BeatMath.BeatsToMs(bpm, sungBeat - note.EndBeat) / 1000, hasBadge);
+        }
+        else
+        {
+            ScoreEffects.DrawNoteStars(ctx, rect, pos, note.StartBeat, hasBadge);
         }
     }
 
