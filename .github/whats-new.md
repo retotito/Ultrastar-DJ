@@ -1,9 +1,6 @@
-- Your song folders stay up to date: at startup and on Rescan, only new or changed songs are read — fast even with thousands of songs, also on external drives.
-- A song you edited (for example in the Creator Tool) plays in its new version, even with Play again from the score screen.
-- A deleted song is no longer played again; you get a clear message instead.
-- New column "Updated" in the song list: see which songs came in or were corrected recently, newest first.
-- Song details show when a song was created and changed (USDB songs: when they were last changed on USDB).
-- Rap and freestyle notes are easier to see and fill with colour when you sing them; golden rap notes have a gold border.
-- The DJ microphone switches to "No microphone" when it is unplugged, like the players' mics.
-- Rescanning a folder shows its progress and the result in the folder's card; removing a folder or disconnecting USDB asks first.
-- The note field for broken songs keeps its width and no longer lags when typing.
+- Lyrics rest in long pauses in all songs now, not only duets: the line disappears after singing and the next one appears 4 seconds before it starts.
+- Every note shows its singer's colour, so you can tell players apart: rap notes have stripes, freestyle notes dots, golden notes shimmer with a gold star. Golden rap notes get a gold R.
+- Notes have stronger borders and a soft shadow, so they stay visible on bright videos and backgrounds.
+- Song list: rows light up in blue under the mouse; the song menu has coloured icons, and its shortcut keys line up.
+- Filters in use are marked in blue, and the clear button turns orange; press X to clear the search and all filters.
+- The keyboard shortcut overview shows each group in its own box.

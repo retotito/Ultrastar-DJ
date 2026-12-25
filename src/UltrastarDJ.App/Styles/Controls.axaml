@@ -394,7 +394,8 @@
        (often the longest text, any language) pushed its narrow letter past the right edge while wider ones (↩)
        stayed inside. One fixed minimum width keeps every shortcut in the same column, centred in it. -->
   <Style Selector="MenuItem /template/ TextBlock#PART_InputGestureText">
-    <Setter Property="MinWidth" Value="{StaticResource Space6}" />
+    <!-- Wide enough for the widest gesture: ↩ on macOS, the word "Enter" on Windows / Linux. -->
+    <Setter Property="MinWidth" Value="{OnPlatform Default={StaticResource Space12}, macOS={StaticResource Space6}}" />
     <Setter Property="TextAlignment" Value="Center" />
   </Style>
   <!-- Text on the stage (beamers and the Game Player's box, which mirrors them): sits on pictures and video, so a
