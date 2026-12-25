@@ -1,6 +1,7 @@
-- Lyrics rest in long pauses in all songs now, not only duets: the line disappears after singing and the next one appears 4 seconds before it starts.
-- Every note shows its singer's colour, so you can tell players apart: rap notes have stripes, freestyle notes dots, golden notes shimmer with a gold star. Golden rap notes get a gold R.
-- Notes have stronger borders and a soft shadow, so they stay visible on bright videos and backgrounds.
-- Song list: rows light up in blue under the mouse; the song menu has coloured icons, and its shortcut keys line up.
-- Filters in use are marked in blue, and the clear button turns orange; press X to clear the search and all filters.
-- The keyboard shortcut overview shows each group in its own box.
+- Only show the languages you sing: Layout → "Only show selected languages" hides the others in your library (the songbook still shows every song, and guests can still request them).
+- The songbook panel shows a spinner while it connects, then the address with its QR code — guests can scan it straight off your screen in single-screen mode.
+- Filter drop-downs: letters jump to the entries while a list is open (no shortcuts by accident), the top entry reads "All languages", "All genres" …, and entries light up in blue under the mouse.
+- Press ⇧⌘X (Ctrl+Shift+X on Windows and Linux) to clear the search and all filters — also while typing in the search.
+- The song list has faint lines between the columns and under the header; the BPM column is gone.
+- Well-sung normal and rap notes flash their stars briefly instead of twinkling until the line ends.
+- Ticking languages or switching filters is much faster with large libraries.
